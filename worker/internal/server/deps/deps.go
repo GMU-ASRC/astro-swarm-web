@@ -18,13 +18,13 @@ type Deps struct {
 	Auth     *auth.Service
 	Settings *settings.Settings
 	Files    *benchmarks.Files
-	Objects  *objects.Store
+	Objects  objects.Backend
 	Builder  *benchmarks.Builder
 	Logger   *log.Logger
 	Metrics  *metrics.Recorder
 }
 
-func New(serverConfig config.Config, database *store.Store, objectStore *objects.Store, logger *log.Logger) *Deps {
+func New(serverConfig config.Config, database *store.Store, objectStore objects.Backend, logger *log.Logger) *Deps {
 	files := benchmarks.NewFiles(serverConfig.UploadDir)
 	return &Deps{
 		Config:   serverConfig,

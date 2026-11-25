@@ -31,7 +31,7 @@ type App struct {
 	site         *site.Site
 }
 
-func New(ctx context.Context, serverConfig config.Config, database *store.Store, objectStore *objects.Store, logger *log.Logger) (*App, error) {
+func New(ctx context.Context, serverConfig config.Config, database *store.Store, objectStore objects.Backend, logger *log.Logger) (*App, error) {
 	dependencies := deps.New(serverConfig, database, objectStore, logger)
 	application := &App{
 		dependencies: dependencies,

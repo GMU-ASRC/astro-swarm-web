@@ -11,6 +11,7 @@ type copyRunFilesMigration struct{}
 func (copyRunFilesMigration) Version() int      { return 9 }
 func (copyRunFilesMigration) Name() string      { return "copy_run_files_to_object_storage" }
 func (copyRunFilesMigration) ChangesData() bool { return false }
+func (copyRunFilesMigration) Manual() bool      { return true }
 
 func (copyRunFilesMigration) Describe(ctx context.Context, run *Context) []string {
 	files, err := listLocalRunFiles(run.UploadDir)
@@ -26,6 +27,7 @@ func (copyRunFilesMigration) Describe(ctx context.Context, run *Context) []strin
 		"Files already in object storage with the same size are skipped, so a stopped copy resumes",
 		"Verification compares the SHA-256 of every local file with its copy",
 		"Local files are not changed; migration 10 removes them later",
+		"Runs only with `astroserver migrate --manual --only 9`",
 	}
 }
 

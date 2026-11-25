@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -86,7 +87,7 @@ func (store *Store) DownloadToFile(ctx context.Context, key string, path string)
 	return store.client.FGetObject(ctx, store.bucket, key, path, minio.GetObjectOptions{})
 }
 
-func (store *Store) Open(ctx context.Context, key string) (*minio.Object, Info, error) {
+func (store *Store) Open(ctx context.Context, key string) (Object, Info, error) {
 	object, err := store.client.GetObject(ctx, store.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
 		return nil, Info{}, err
@@ -137,6 +138,9 @@ func HashReader(reader io.Reader) (string, error) {
 }
 
 func IsNotFound(err error) bool {
+	if errors.Is(err, fs.ErrNotExist) {
+		return true
+	}
 	code := minio.ToErrorResponse(err).Code
 	return code == "NoSuchKey" || code == "NotFound"
 }

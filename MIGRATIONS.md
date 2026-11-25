@@ -17,7 +17,7 @@ All commands run the `astroserver` binary inside the server image.
 | `docker compose run --rm migrate transfer` | Copy the database into `TARGET_DATABASE_URL`, then verify it |
 | `docker compose run --rm migrate transfer --verify-only` | Compare `DATABASE_URL` and `TARGET_DATABASE_URL` without copying |
 
-`docker compose up` runs the `migrate` service first. The server starts only if it finishes without errors. Manual migrations (5, 7, 8 and 10) never run on `docker compose up`; they wait for `--manual`.
+`docker compose up` runs the `migrate` service first. The server starts only if it finishes without errors. Manual migrations (5, 7, 8, 9 and 10) never run on `docker compose up`; they wait for `--manual`.
 
 ## Rules
 
@@ -128,25 +128,25 @@ Routes marked NOTE are expected to vary (random tie-breaks, GitHub lookups). Cha
 
 ## Migrations 9 and 10 (simulator run files in RustFS)
 
-Simulator run videos, thumbnails and run archives are stored in RustFS (any S3 compatible storage) instead of `uploads/runs/`. Benchmark replays stay in the uploads volume.
-
-Set these in `.env` before deploying:
+Simulator run videos, thumbnails and run archives can be stored in RustFS (any S3 compatible storage) instead of `uploads/runs/`. Benchmark replays stay in the uploads volume. While `S3_ENDPOINT` is empty the server keeps using `uploads/runs/` exactly as before, and nothing is copied.
 
 | Variable | Meaning |
 |---|---|
-| `S3_ENDPOINT` | RustFS host and port, without `http://` (for example `rustfs.example.com:9000`) |
+| `S3_ENDPOINT` | RustFS host and port, without `http://` (for example `rustfs.example.com:9000`). Empty keeps files on local disk |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | RustFS access key and secret key |
 | `S3_BUCKET` | Bucket name, created on startup when missing (default `astroswarm`) |
 | `S3_REGION` | Region sent with requests (default `us-east-1`) |
 | `S3_USE_SSL` | `true` when RustFS is served over HTTPS |
 
-The server does not start without these.
+Migration 9 is manual. It copies every file in `uploads/runs/` into the bucket under `runs/`, skipping files already there with the same size, then compares the SHA-256 of every local file with its copy. Local files are not changed.
 
-Migration 9 runs on deploy. It copies every file in `uploads/runs/` into the bucket under `runs/`, skipping files already there with the same size, then compares the SHA-256 of every local file with its copy. Local files are not changed.
+1. Set the `S3_*` variables in `.env`.
+2. Stop the server so no run is uploaded during the copy: `docker compose stop server`
+3. Back up: `docker compose run --rm migrate backup`
+4. Copy: `docker compose run --rm migrate migrate --manual --only 9`
+5. Start: `docker compose up -d`. The server now reads and writes run files in RustFS.
 
-1. Back up: `docker compose run --rm migrate backup`
-2. Deploy: `docker compose up -d --build`
-3. Check: `docker compose logs migrate` and `docker compose run --rm migrate migrate --status`
+To go back before migration 10, clear `S3_ENDPOINT` and restart. Runs uploaded while on RustFS are only in the bucket.
 
 Migration 10 deletes the local copies. Run it once the site has worked on RustFS for a while:
 

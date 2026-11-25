@@ -58,7 +58,7 @@ func serve(ctx context.Context, serverConfig config.Config, logger *log.Logger) 
 	}
 	defer database.Close()
 
-	objectStore, err := objects.Open(ctx, serverConfig.Objects)
+	objectStore, err := objects.OpenBackend(ctx, serverConfig.Objects, serverConfig.UploadDir, logger)
 	if err != nil {
 		return err
 	}
