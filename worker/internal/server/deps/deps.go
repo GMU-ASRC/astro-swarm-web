@@ -7,6 +7,7 @@ import (
 	"astroswarm/worker/internal/server/benchmarks"
 	"astroswarm/worker/internal/server/config"
 	"astroswarm/worker/internal/server/metrics"
+	"astroswarm/worker/internal/server/objects"
 	"astroswarm/worker/internal/server/settings"
 	"astroswarm/worker/internal/server/store"
 )
@@ -17,12 +18,13 @@ type Deps struct {
 	Auth     *auth.Service
 	Settings *settings.Settings
 	Files    *benchmarks.Files
+	Objects  *objects.Store
 	Builder  *benchmarks.Builder
 	Logger   *log.Logger
 	Metrics  *metrics.Recorder
 }
 
-func New(serverConfig config.Config, database *store.Store, logger *log.Logger) *Deps {
+func New(serverConfig config.Config, database *store.Store, objectStore *objects.Store, logger *log.Logger) *Deps {
 	files := benchmarks.NewFiles(serverConfig.UploadDir)
 	return &Deps{
 		Config:   serverConfig,
@@ -30,6 +32,7 @@ func New(serverConfig config.Config, database *store.Store, logger *log.Logger) 
 		Auth:     auth.New(database, serverConfig.APISecretKey),
 		Settings: settings.New(database.Pool, serverConfig),
 		Files:    files,
+		Objects:  objectStore,
 		Builder:  benchmarks.NewBuilder(files),
 		Logger:   logger,
 		Metrics:  metrics.NewRecorder(),

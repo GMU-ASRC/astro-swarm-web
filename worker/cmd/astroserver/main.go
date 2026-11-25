@@ -16,7 +16,9 @@ import (
 	"astroswarm/worker/internal/server/backup"
 	"astroswarm/worker/internal/server/config"
 	"astroswarm/worker/internal/server/migrations"
+	"astroswarm/worker/internal/server/objects"
 	"astroswarm/worker/internal/server/store"
+	"astroswarm/worker/internal/server/transfer"
 )
 
 func main() {
@@ -38,8 +40,10 @@ func main() {
 		err = migrate(ctx, serverConfig, logger, arguments)
 	case "backup":
 		_, err = backup.Make(ctx, serverConfig.DatabaseURL, serverConfig.UploadDir, serverConfig.BackupDir, logger)
+	case "transfer":
+		err = transferDatabase(ctx, serverConfig, logger, arguments)
 	default:
-		err = fmt.Errorf("unknown command %q, expected serve, migrate or backup", command)
+		err = fmt.Errorf("unknown command %q, expected serve, migrate, backup or transfer", command)
 	}
 	if err != nil {
 		logger.Printf("[ERROR] %v", err)
@@ -54,7 +58,11 @@ func serve(ctx context.Context, serverConfig config.Config, logger *log.Logger) 
 	}
 	defer database.Close()
 
-	application, err := app.New(ctx, serverConfig, database, logger)
+	objectStore, err := objects.Open(ctx, serverConfig.Objects)
+	if err != nil {
+		return err
+	}
+	application, err := app.New(ctx, serverConfig, database, objectStore, logger)
 	if err != nil {
 		return err
 	}
@@ -111,6 +119,10 @@ func migrate(ctx context.Context, serverConfig config.Config, logger *log.Logger
 		}
 		return nil
 	}
+	objectStore, err := objects.Open(ctx, serverConfig.Objects)
+	if err != nil && !errors.Is(err, objects.ErrNotConfigured) {
+		return err
+	}
 	return runner.Run(ctx, migrations.Options{
 		DryRun:        *dryRun,
 		VerifyOnly:    *verifyOnly,
@@ -118,5 +130,19 @@ func migrate(ctx context.Context, serverConfig config.Config, logger *log.Logger
 		OnlyVersion:   *onlyVersion,
 		BackupDir:     serverConfig.BackupDir,
 		UploadDir:     serverConfig.UploadDir,
+		Objects:       objectStore,
 	})
+}
+
+func transferDatabase(ctx context.Context, serverConfig config.Config, logger *log.Logger, arguments []string) error {
+	flags := flag.NewFlagSet("transfer", flag.ContinueOnError)
+	verifyOnly := flags.Bool("verify-only", false, "only compare the source and target databases")
+	if err := flags.Parse(arguments); err != nil {
+		return err
+	}
+	return transfer.Run(ctx, transfer.Options{
+		SourceURL:  serverConfig.DatabaseURL,
+		TargetURL:  os.Getenv("TARGET_DATABASE_URL"),
+		VerifyOnly: *verifyOnly,
+	}, logger)
 }

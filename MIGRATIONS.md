@@ -14,8 +14,10 @@ All commands run the `astroserver` binary inside the server image.
 | `docker compose run --rm migrate migrate --manual --only <version>` | Run one manual migration (long conversions and cleanups) |
 | `docker compose run --rm migrate migrate --verify-only` | Re-run verification for finished migrations |
 | `docker compose run --rm migrate backup` | Back up the database and upload files, then verify the backup |
+| `docker compose run --rm migrate transfer` | Copy the database into `TARGET_DATABASE_URL`, then verify it |
+| `docker compose run --rm migrate transfer --verify-only` | Compare `DATABASE_URL` and `TARGET_DATABASE_URL` without copying |
 
-`docker compose up` runs the `migrate` service first. The server starts only if it finishes without errors. Manual migrations (5, 7 and 8) never run on `docker compose up`; they wait for `--manual`.
+`docker compose up` runs the `migrate` service first. The server starts only if it finishes without errors. Manual migrations (5, 7, 8 and 10) never run on `docker compose up`; they wait for `--manual`.
 
 ## Rules
 
@@ -123,3 +125,67 @@ It compares each old file with its binary copy once more before deleting it. Aft
 6. Remove the copy when done: `docker compose -f docker-compose.compare.yml down -v`
 
 Routes marked NOTE are expected to vary (random tie-breaks, GitHub lookups). Chart images and thumbnails are compared by status and type only, because the Go charts are drawn by a different library.
+
+## Migrations 9 and 10 (simulator run files in RustFS)
+
+Simulator run videos, thumbnails and run archives are stored in RustFS (any S3 compatible storage) instead of `uploads/runs/`. Benchmark replays stay in the uploads volume.
+
+Set these in `.env` before deploying:
+
+| Variable | Meaning |
+|---|---|
+| `S3_ENDPOINT` | RustFS host and port, without `http://` (for example `rustfs.example.com:9000`) |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | RustFS access key and secret key |
+| `S3_BUCKET` | Bucket name, created on startup when missing (default `astroswarm`) |
+| `S3_REGION` | Region sent with requests (default `us-east-1`) |
+| `S3_USE_SSL` | `true` when RustFS is served over HTTPS |
+
+The server does not start without these.
+
+Migration 9 runs on deploy. It copies every file in `uploads/runs/` into the bucket under `runs/`, skipping files already there with the same size, then compares the SHA-256 of every local file with its copy. Local files are not changed.
+
+1. Back up: `docker compose run --rm migrate backup`
+2. Deploy: `docker compose up -d --build`
+3. Check: `docker compose logs migrate` and `docker compose run --rm migrate migrate --status`
+
+Migration 10 deletes the local copies. Run it once the site has worked on RustFS for a while:
+
+1. Back up again: `docker compose run --rm migrate backup`
+2. `docker compose run --rm migrate migrate --manual --only 10`
+
+Each file is compared with its copy again right before it is deleted. A file whose copy is missing or different is kept and the migration is marked `failed`.
+
+Backups made with `astroserver backup` no longer include run files after migration 10. Back up the RustFS bucket separately.
+
+## Moving to a new Postgres instance
+
+`transfer` streams `pg_dump` of `DATABASE_URL` into `pg_restore` on `TARGET_DATABASE_URL` in one transaction, so a failed copy leaves the target empty. It then compares every table in both databases by row count and a checksum of every row, and compares every sequence value.
+
+1. Create an empty database on the new instance. The target must have no tables in the `public` schema.
+2. Set `TARGET_DATABASE_URL` in `.env`, for example `postgresql://astroswarm:password@new-host:5432/astroswarm`.
+3. Stop everything that writes to the database, so the copy matches:
+   `docker compose stop server worker`
+4. Back up: `docker compose run --rm migrate backup`
+5. Copy and verify: `docker compose run --rm migrate transfer`
+6. Point the stack at the new instance by setting `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in `.env`, then clear `TARGET_DATABASE_URL`.
+7. Start: `docker compose up -d`
+
+The old database is not changed.
+
+### NAS database
+
+| Where the stack runs | `DB_HOST` | `DB_PORT` | Start command |
+|---|---|---|---|
+| Another machine on Netbird | `100.82.4.126` | `5432` | `docker compose up -d` |
+| The NAS itself | `core-postgres` | `5432` | `docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d` |
+
+The Netbird address is reachable over the VPN only, so the machine running `transfer` must be connected to Netbird. Example target for step 2:
+`TARGET_DATABASE_URL=postgresql://<user>:<password>@100.82.4.126:5432/<database>`
+
+On the NAS, `docker-compose.nas.yml` joins the `migrate` and `server` services to the external `core-data` network so `core-postgres` resolves. Use it with every `docker compose` command, including `run --rm migrate ...`. The bundled `db` service still starts and stays as the rollback copy; remove it once the NAS database has been in use for a while.
+
+Valkey on the NAS (`100.82.4.126:6379`, or `core-valkey:6379` on `core-data`) is not used by the server.
+
+To go back, restore the previous `DB_*` values and run `docker compose up -d`. The image ships `pg_dump` 16, so the new instance must run Postgres 16 or newer.
+
+To compare again later without copying, keep `DATABASE_URL` on the old instance and run `docker compose run --rm migrate transfer --verify-only` before any new writes reach the target.

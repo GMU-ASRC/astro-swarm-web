@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"astroswarm/worker/internal/server/backup"
+	"astroswarm/worker/internal/server/objects"
 )
 
 const advisoryLockKey = 734021117
@@ -19,6 +20,7 @@ type Options struct {
 	OnlyVersion   int
 	BackupDir     string
 	UploadDir     string
+	Objects       *objects.Store
 }
 
 type Runner struct {
@@ -54,7 +56,8 @@ func (runner *Runner) Run(ctx context.Context, options Options) error {
 			if recorded[migration.Version()].Status != statusDone {
 				continue
 			}
-			run := &Context{Pool: runner.pool, Connection: connection, Migration: migration, Logger: runner.logger, UploadDir: options.UploadDir}
+			run := &Context{Pool: runner.pool, Connection: connection, Migration: migration, Logger: runner.logger,
+				UploadDir: options.UploadDir, Objects: options.Objects}
 			if err := runner.verify(ctx, run); err != nil {
 				return err
 			}
@@ -76,7 +79,8 @@ func (runner *Runner) Run(ctx context.Context, options Options) error {
 			continue
 		}
 		pending++
-		run := &Context{Pool: runner.pool, Connection: connection, Migration: migration, Logger: runner.logger, UploadDir: options.UploadDir}
+		run := &Context{Pool: runner.pool, Connection: connection, Migration: migration, Logger: runner.logger,
+			UploadDir: options.UploadDir, Objects: options.Objects}
 		if options.DryRun {
 			for _, line := range migration.Describe(ctx, run) {
 				runner.logger.Printf("[INFO] [dry run %03d %s] %s", migration.Version(), migration.Name(), line)

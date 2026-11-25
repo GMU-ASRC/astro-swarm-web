@@ -5,6 +5,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"astroswarm/worker/internal/server/objects"
 )
 
 type Config struct {
@@ -18,6 +20,7 @@ type Config struct {
 	CORSOrigins      []string
 	SimulatorVersion string
 	DatabasePoolSize int32
+	Objects          objects.Settings
 
 	EvalSeed             int
 	EvalSweepMax         int
@@ -48,6 +51,14 @@ func Load() Config {
 		CORSOrigins:      corsOrigins(env("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000")),
 		SimulatorVersion: env("SIMULATOR_VERSION", "1"),
 		DatabasePoolSize: int32(envInt("DB_POOL_SIZE", 16)),
+		Objects: objects.Settings{
+			Endpoint:  env("S3_ENDPOINT", ""),
+			AccessKey: env("S3_ACCESS_KEY", ""),
+			SecretKey: env("S3_SECRET_KEY", ""),
+			Bucket:    env("S3_BUCKET", "astroswarm"),
+			Region:    env("S3_REGION", "us-east-1"),
+			UseSSL:    envBool("S3_USE_SSL", false),
+		},
 
 		EvalSeed:             envInt("EVAL_SEED", 987654321),
 		EvalSweepMax:         envInt("EVAL_SWEEP_MAX", 100),
@@ -99,6 +110,16 @@ func envInt(key string, fallback int) int {
 		return fallback
 	}
 	return value
+}
+
+func envBool(key string, fallback bool) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+	case "1", "true", "yes":
+		return true
+	case "0", "false", "no":
+		return false
+	}
+	return fallback
 }
 
 func envFloat(key string, fallback float64) float64 {

@@ -13,6 +13,7 @@ import (
 	"astroswarm/worker/internal/server/evaluations"
 	"astroswarm/worker/internal/server/games"
 	"astroswarm/worker/internal/server/httpx"
+	"astroswarm/worker/internal/server/objects"
 	"astroswarm/worker/internal/server/simulator"
 	"astroswarm/worker/internal/server/site"
 	"astroswarm/worker/internal/server/store"
@@ -30,8 +31,8 @@ type App struct {
 	site         *site.Site
 }
 
-func New(ctx context.Context, serverConfig config.Config, database *store.Store, logger *log.Logger) (*App, error) {
-	dependencies := deps.New(serverConfig, database, logger)
+func New(ctx context.Context, serverConfig config.Config, database *store.Store, objectStore *objects.Store, logger *log.Logger) (*App, error) {
+	dependencies := deps.New(serverConfig, database, objectStore, logger)
 	application := &App{
 		dependencies: dependencies,
 		router:       httpx.NewRouter(logger),

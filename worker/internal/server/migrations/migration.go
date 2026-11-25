@@ -7,6 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"astroswarm/worker/internal/server/objects"
 )
 
 type Migration interface {
@@ -33,6 +35,7 @@ type Context struct {
 	Migration  Migration
 	Logger     *log.Logger
 	UploadDir  string
+	Objects    *objects.Store
 }
 
 func (run *Context) Execute(ctx context.Context, statement string, arguments ...any) error {

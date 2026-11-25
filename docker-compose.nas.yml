@@ -1,0 +1,14 @@
+services:
+  migrate:
+    networks:
+      - default
+      - core-data
+
+  server:
+    networks:
+      - default
+      - core-data
+
+networks:
+  core-data:
+    external: true
