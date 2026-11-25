@@ -8,7 +8,7 @@ type Level struct {
 }
 
 const (
-	CurrentGameVersion  = "v0.0.9"
+	CurrentGameVersion  = "v0.0.10"
 	AssaultTrials       = 100
 	AssaultCleanStreak  = 3
 	AssaultSweepMax     = 40

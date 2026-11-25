@@ -11,7 +11,7 @@ SWEEP_TRIALS_KEY = "sweep_trials"
 SEED_KEY = "eval_seed"
 GAME_VERSION_KEY = "required_game_version"
 
-CURRENT_GAME_VERSION = "v0.0.9"
+CURRENT_GAME_VERSION = "v0.0.10"
 
 SEED_MIN = 1
 SEED_MAX = 2147483647

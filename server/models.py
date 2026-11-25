@@ -438,7 +438,7 @@ class TrainingScore(db.Model):
     id = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4()))
     player_id = db.Column(db.String(36), unique=True, nullable=False)
     username = db.Column(db.String(30), nullable=False)
-    game_version = db.Column(db.String(20), default="v0.0.9")
+    game_version = db.Column(db.String(20), default="v0.0.10")
     circliness = db.Column(db.Float, nullable=False)
     defenders = db.Column(db.Integer, default=0)
     algorithm = db.Column(db.JSON, default=list)

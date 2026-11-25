@@ -54,7 +54,7 @@ func ParseTrainingSubmission(data map[string]any) (TrainingSubmission, error) {
 		return submission, errors.New("circliness must be between 0 and 1")
 	}
 	submission.Circliness = circliness
-	if submission.GameVersion, err = requireGameVersion(fields.Value("game_version", "v0.0.9")); err != nil {
+	if submission.GameVersion, err = requireGameVersion(fields.Value("game_version", "v0.0.10")); err != nil {
 		return submission, err
 	}
 	if submission.Algorithm, err = requireList(fields.Value("algorithm", []any{}), "algorithm must be a list"); err != nil {

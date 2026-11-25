@@ -34,7 +34,7 @@
 	<div class="field-row">
 		<label class="field">
 			<span class="field-label">New version</span>
-			<input type="text" maxlength="20" placeholder="v0.0.9" bind:value={versionInput} oninput={() => (edited = true)} />
+			<input type="text" maxlength="20" placeholder="v0.0.10" bind:value={versionInput} oninput={() => (edited = true)} />
 		</label>
 		<button type="submit" disabled={saving || !changed}>Require this version</button>
 	</div>

@@ -137,7 +137,7 @@ class TrainingScoreSubmit:
     circliness: float
     algorithm: list = field(default_factory=list)
     placements: list = field(default_factory=list)
-    game_version: str = "v0.0.9"
+    game_version: str = "v0.0.10"
     created_at: str = ""
 
     def __post_init__(self):
