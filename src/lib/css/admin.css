@@ -7,7 +7,7 @@
 }
 
 .admin a {
-	color: var(--color-brand-hover);
+	color: var(--color-anchor);
 	text-decoration: none;
 }
 

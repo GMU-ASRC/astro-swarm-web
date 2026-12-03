@@ -153,7 +153,7 @@
 		right: 0;
 		bottom: 0;
 		padding: 1.5rem 0.85rem 0.6rem;
-		background: linear-gradient(to top, rgba(9, 11, 16, 0.92), transparent);
+		background: linear-gradient(to top, color-mix(in oklch, var(--color-ink) 92%, transparent), transparent);
 		color: var(--color-body);
 		font-size: 0.78rem;
 		text-align: left;
@@ -173,7 +173,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 2rem;
-		background: rgba(9, 11, 16, 0.96);
+		background: color-mix(in oklch, var(--color-ink) 96%, transparent);
 	}
 
 	.lightbox-frame {

@@ -43,9 +43,9 @@
 
 <style>
 	.workspace {
-		border: 1px solid #514e76;
-		border-radius: 6px;
-		background-color: #11101b;
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius-panel);
+		background-color: var(--color-ink);
 		background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px);
 		background-size: 24px 24px;
 		overflow-x: auto;
@@ -53,9 +53,9 @@
 
 	.workspace-meta {
 		padding: 0.55rem 0.9rem;
-		border-bottom: 1px solid #2a2840;
-		background: #211f32;
-		color: #8085a0;
+		border-bottom: 1px solid var(--color-line);
+		background: var(--color-surface-raised);
+		color: var(--color-faint);
 		font-size: 0.72rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;

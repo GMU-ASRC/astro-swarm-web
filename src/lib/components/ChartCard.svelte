@@ -38,7 +38,7 @@
 	.chart-plot {
 		height: 320px;
 		padding: 1.4rem;
-		background: #ffffff;
+		background: var(--color-surface-50);
 		border: 1px solid var(--color-line);
 		border-radius: var(--radius-panel);
 	}

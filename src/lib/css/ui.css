@@ -94,13 +94,13 @@
 	.btn:hover {
 		background: var(--color-btn-hover);
 		border-color: var(--color-btn-hover-border);
-		color: #ffffff;
+		color: var(--color-heading);
 	}
 
 	.btn:active {
 		background: var(--color-btn-active);
 		border-color: var(--color-btn-active-border);
-		color: #ffffff;
+		color: var(--color-brand-contrast);
 	}
 
 	.btn:disabled {
@@ -116,14 +116,15 @@
 	}
 
 	.btn-primary {
-		background: var(--color-btn-active);
-		border-color: var(--color-btn-active-border);
-		color: #ffffff;
+		background: var(--color-brand);
+		border-color: var(--color-brand);
+		color: var(--color-brand-contrast);
 	}
 
 	.btn-primary:hover {
-		background: var(--color-btn-hover);
-		border-color: var(--color-btn-hover-border);
+		background: var(--color-brand-hover);
+		border-color: var(--color-brand-hover);
+		color: var(--color-brand-contrast);
 	}
 
 	.btn-primary:active {
@@ -140,7 +141,7 @@
 	.btn-ghost:hover {
 		background: var(--color-btn-hover);
 		border-color: var(--color-btn-hover-border);
-		color: #ffffff;
+		color: var(--color-heading);
 	}
 
 	.btn-ghost:active {
