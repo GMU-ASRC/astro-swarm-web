@@ -1,0 +1,26 @@
+name: astroswarm-worker
+
+services:
+  worker:
+    image: ghcr.io/sirblobby/astro-swarm-web-worker:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      SERVER_URL: ${WORKER_SERVER_URL:?set WORKER_SERVER_URL to the server's public URL}
+      API_SECRET_KEY: ${API_SECRET_KEY:?set API_SECRET_KEY to the server's key}
+      WORKER_NAME: ${WORKER_NAME:-}
+      WORKER_ID: ${WORKER_ID:-}
+      JOB_SLOTS: ${JOB_SLOTS:-4}
+      CORES_PER_JOB: ${CORES_PER_JOB:-0}
+      WORKER_CORES: ${WORKER_CORES:-0}
+      SIM_WORKERS: ${SIM_WORKERS:-0}
+      UPLOAD_CHUNK_KB: ${UPLOAD_CHUNK_KB:-512}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-3}
+      WORKER_CANCEL_POLL_SECONDS: ${WORKER_CANCEL_POLL_SECONDS:-2}
+      EVAL_SWEEP_SPAWN: ${EVAL_SWEEP_SPAWN:-fixed}
+      EVAL_TIMEOUT_SECONDS: ${EVAL_TIMEOUT_SECONDS:-1800}
+    volumes:
+      - worker_data:/data
+
+volumes:
+  worker_data:

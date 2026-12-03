@@ -110,22 +110,6 @@ Migration 8 deletes the old files. Run it once the site has worked on the binary
 
 It compares each old file with its binary copy once more before deleting it. Afterwards the server does the same for new results every 10 minutes.
 
-## Comparing Flask and Go before the switch
-
-`docker-compose.compare.yml` runs Flask and the Go server side by side on a restored copy of the database. Both read the real uploads volume read-only, so production is never written to. `apicompare` then sends the same GET requests to both and lists every JSON difference.
-
-1. Make a fresh backup of production: `docker compose run --rm migrate backup`
-2. Find the uploads volume name (`docker volume ls`, usually `web_uploads`) and set `UPLOADS_VOLUME` in `.env` if it differs.
-3. Start the copy's database and restore the dump into it:
-   `docker compose -f docker-compose.compare.yml up -d db`
-   `docker compose -f docker-compose.compare.yml exec db pg_restore --no-owner --no-privileges -U $DB_USER -d $DB_NAME /backups/<folder>/database.dump`
-4. Start both servers: `docker compose -f docker-compose.compare.yml up -d --build flask go`
-5. Compare: `docker compose -f docker-compose.compare.yml run --rm apicompare`
-   Add `-verbose` to list matching routes with both timings, or `-per-level 1000 -per-list 1000` to check every entry.
-6. Remove the copy when done: `docker compose -f docker-compose.compare.yml down -v`
-
-Routes marked NOTE are expected to vary (random tie-breaks, GitHub lookups). Chart images and thumbnails are compared by status and type only, because the Go charts are drawn by a different library.
-
 ## Migrations 9 and 10 (simulator run files in RustFS)
 
 Simulator run videos, thumbnails and run archives can be stored in RustFS (any S3 compatible storage) instead of `uploads/runs/`. Benchmark replays stay in the uploads volume. While `S3_ENDPOINT` is empty the server keeps using `uploads/runs/` exactly as before, and nothing is copied.
@@ -177,14 +161,11 @@ The old database is not changed.
 | Where the stack runs | `DB_HOST` | `DB_PORT` | Start command |
 |---|---|---|---|
 | Another machine on Netbird | `100.82.4.126` | `5432` | `docker compose up -d` |
-| The NAS itself | `core-postgres` | `5432` | `docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d` |
 
 The Netbird address is reachable over the VPN only, so the machine running `transfer` must be connected to Netbird. Example target for step 2:
 `TARGET_DATABASE_URL=postgresql://<user>:<password>@100.82.4.126:5432/<database>`
 
-On the NAS, `docker-compose.nas.yml` joins the `migrate` and `server` services to the external `core-data` network so `core-postgres` resolves. Use it with every `docker compose` command, including `run --rm migrate ...`. The bundled `db` service still starts and stays as the rollback copy; remove it once the NAS database has been in use for a while.
-
-Valkey on the NAS (`100.82.4.126:6379`, or `core-valkey:6379` on `core-data`) is not used by the server.
+Valkey on the NAS (`100.82.4.126:6379`) is not used by the server.
 
 To go back, restore the previous `DB_*` values and run `docker compose up -d`. The image ships `pg_dump` 16, so the new instance must run Postgres 16 or newer.
 
