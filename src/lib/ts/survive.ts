@@ -1,9 +1,8 @@
 import type { ChartConfiguration } from 'chart.js';
 
-const GRID = '#e5e7eb';
-const TEXT = '#374151';
+import { GRID, TEXT } from '$lib/ts/chartBase';
 
-export const PLAYER_COLORS = ['#a16207', '#0d9488'];
+export const PLAYER_COLORS = ['#c37827', '#319a84'];
 
 export interface SurvivePlayer {
 	slot: number;

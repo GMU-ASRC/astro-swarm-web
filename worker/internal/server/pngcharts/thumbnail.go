@@ -15,14 +15,14 @@ const (
 	thumbnailWidth      = 12.0
 	thumbnailHeight     = 6.3
 	thumbnailDPI        = 100
-	thumbnailBackground = "#0a0e1a"
-	thumbnailBrand      = "#7c9eff"
-	thumbnailHeading    = "#ffffff"
-	thumbnailMuted      = "#8ba3c9"
-	thumbnailPositive   = "#4ade80"
-	thumbnailNegative   = "#f87171"
-	thumbnailGrid       = "#16203a"
-	thumbnailSpine      = "#22304d"
+	thumbnailBackground = colorDarkBackground
+	thumbnailBrand      = colorDarkBrand
+	thumbnailHeading    = colorDarkHeading
+	thumbnailMuted      = colorDarkMuted
+	thumbnailPositive   = colorDarkPositive
+	thumbnailNegative   = colorDarkNegative
+	thumbnailGrid       = colorDarkGrid
+	thumbnailSpine      = colorDarkSpine
 	longNameLength      = 12
 	longHeadlineLength  = 7
 )
@@ -87,8 +87,8 @@ func trendChart(card entrycard.Card) (*plot.Plot, error) {
 	chart.Title.Text = card.TrendTitle
 	chart.Title.TextStyle.Font = face(14, false)
 	chart.Title.TextStyle.Color = hexColor(thumbnailMuted)
-	chart.X.Label.Text = "Trial number (n)"
-	chart.Y.Label.Text = "Rate (%)"
+	chart.X.Label.Text = axisTrial
+	chart.Y.Label.Text = axisRate
 	for _, axis := range []*plot.Axis{&chart.X, &chart.Y} {
 		axis.Label.TextStyle.Font = face(12, false)
 		axis.Label.TextStyle.Color = hexColor(thumbnailMuted)

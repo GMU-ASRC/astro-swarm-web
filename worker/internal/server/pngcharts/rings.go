@@ -76,7 +76,7 @@ func legendAnchors(count int) map[int]bool {
 func rampNote(chart *plot.Plot, count int) {
 	if count > legendMax {
 		chart.Add(cornerNote{
-			label: fmt.Sprintf("%d rings drawn, blue smallest to red largest", count),
+			label: fmt.Sprintf("%d starting counts drawn, blue fewest to red most", count),
 			style: textStyle(legendTextSize, hexColor(captionColor), false, text.XRight),
 		})
 	}
@@ -132,21 +132,21 @@ func pick(key string) func(point map[string]any) float64 {
 }
 
 func SweepAttrition(series any, meta Meta) ([]byte, error) {
-	return ringChart{title: "Risk as the Line Thins, per Ring", xLabel: "Defenders left (n)", yLabel: "Risk (%)",
+	return ringChart{title: "Risk vs. Defenders Remaining, by Starting Count", xLabel: axisDefendersRemaining, yLabel: axisRisk,
 		xKey: "defenders", pick: pick("risk"), percent: true}.render(series, meta)
 }
 
 func RingCapture(series any, meta Meta) ([]byte, error) {
-	return ringChart{title: "Capture Rate, Wave by Wave", xLabel: "Evaders faced (n)", yLabel: "Capture rate (%)",
+	return ringChart{title: "Capture Rate vs. Evaders Faced", xLabel: axisEvadersFaced, yLabel: axisCaptureRate,
 		xKey: "faced", pick: pick("capture_rate"), percent: true}.render(series, meta)
 }
 
 func RingRisk(series any, meta Meta) ([]byte, error) {
-	return ringChart{title: "Risk, Wave by Wave", xLabel: "Evaders faced (n)", yLabel: "Risk (%)",
+	return ringChart{title: "Risk vs. Evaders Faced", xLabel: axisEvadersFaced, yLabel: axisRisk,
 		xKey: "faced", pick: pick("risk"), percent: true}.render(series, meta)
 }
 
 func RingAttrition(series any, meta Meta) ([]byte, error) {
-	return ringChart{title: "Defenders Remaining, Wave by Wave", xLabel: "Evaders faced (n)", yLabel: "Defenders remaining",
+	return ringChart{title: "Defenders Remaining vs. Evaders Faced", xLabel: axisEvadersFaced, yLabel: axisDefendersRemaining,
 		xKey: "faced", pick: pick("defenders"), percent: false}.render(series, meta)
 }

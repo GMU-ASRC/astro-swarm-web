@@ -2,9 +2,9 @@ import type { ProgressSeries } from './chartBase';
 
 export type HeatmapKey = 'capture_rate' | 'risk' | 'defenders';
 
-const BAD = [0.62, 0.2, 25];
-const NEUTRAL = [0.93, 0.005, 280];
-const GOOD = [0.55, 0.17, 255];
+const BAD = [0.64, 0.22, 28.71];
+const NEUTRAL = [0.93, 0, 0];
+const GOOD = [0.57, 0.21, 258.29];
 
 export function divergingShade(goodness: number): string {
 	const clamped = Math.max(0, Math.min(1, goodness));

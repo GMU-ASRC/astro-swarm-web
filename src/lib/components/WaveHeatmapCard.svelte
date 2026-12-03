@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import type { ProgressSeries } from '$lib/ts/chartBase';
+	import { AXIS, type ProgressSeries } from '$lib/ts/chartBase';
 	import {
 		buildGrid,
 		divergingShade,
@@ -27,24 +27,24 @@
 	const GAP = 1;
 	const MAX_FACED_LABELS = 20;
 
-	const MISSING_FILL = '#f3f4f6';
+	const MISSING_FILL = '#e1e1e1';
 	const LEGEND_STOPS = [0, 0.25, 0.5, 0.75, 1];
 
 	const READINGS: Record<HeatmapKey, { label: string; ticks: string[]; reading: string }> = {
 		capture_rate: {
-			label: 'Capture rate (%)',
+			label: AXIS.captureRate,
 			ticks: ['0%', '25%', '50%', '75%', '100%'],
 			reading: 'red is a low capture rate, blue a high one'
 		},
 		risk: {
-			label: 'Risk (%)',
+			label: AXIS.risk,
 			ticks: ['100%', '75%', '50%', '25%', '0%'],
 			reading: 'red is a high risk, blue a low one'
 		},
 		defenders: {
-			label: 'Defenders left, as a share of ring size n (%)',
+			label: AXIS.defendersRemainingShare,
 			ticks: ['0%', '25%', '50%', '75%', '100%'],
-			reading: 'red is a ring worn down, blue a ring still whole'
+			reading: 'red is a defense worn down, blue one still intact'
 		}
 	};
 
@@ -66,7 +66,7 @@
 	let hasMissingCells = $derived(grid.values.some((rowValues) => rowValues.includes(null)));
 	let legendColors = $derived(LEGEND_STOPS.map((stop) => divergingShade(stop)));
 	let legendGradient = $derived(legendColors.join(', '));
-	let subtitle = $derived(`Rows are ring size n, columns are evaders faced. ${reading.reading}.`);
+	let subtitle = $derived(`Rows are the starting number of defenders n, columns are evaders faced. ${reading.reading}.`);
 	let downloadFailed = $state(false);
 
 	async function downloadHeatmap() {
@@ -132,7 +132,7 @@
 				bind:this={svgElement}
 				viewBox="0 0 {WIDTH} {height}"
 				role="img"
-				aria-label="{title} by ring size and evaders faced"
+				aria-label="{title} by number of defenders and evaders faced"
 				onpointermove={onPointerMove}
 				onpointerleave={() => (hovered = null)}
 			>
@@ -156,8 +156,8 @@
 						<text class="axis-text" x={cellX(column) + cellWidth / 2} y={TOP + plotHeight + 16} text-anchor="middle">{faced}</text>
 					{/if}
 				{/each}
-				<text class="axis-title" x={LEFT + plotWidth / 2} y={height - 8} text-anchor="middle">Evaders faced (n)</text>
-				<text class="axis-title" x="14" y={TOP + plotHeight / 2} text-anchor="middle" transform="rotate(-90 14 {TOP + plotHeight / 2})">Ring size (n)</text>
+				<text class="axis-title" x={LEFT + plotWidth / 2} y={height - 8} text-anchor="middle">{AXIS.evadersFaced}</text>
+				<text class="axis-title" x="14" y={TOP + plotHeight / 2} text-anchor="middle" transform="rotate(-90 14 {TOP + plotHeight / 2})">{AXIS.defenderCount}</text>
 
 				{#if hovered}
 					<rect class="crosshair" x={cellX(hovered.column)} y={cellY(hovered.row) - 1} width={cellWidth} height={cellHeight + 2} />
@@ -247,8 +247,8 @@
 
 	.heatmap-plot {
 		padding: 1.2rem 1.4rem 1rem;
-		background: #ffffff;
-		color: #374151;
+		background: #fcfcfc;
+		color: #333333;
 		border: 1px solid var(--color-line);
 		border-radius: var(--radius-panel);
 		display: grid;
@@ -259,14 +259,14 @@
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 700;
-		color: #374151;
+		color: #333333;
 		text-align: center;
 	}
 
 	.heatmap-head p {
 		margin: 0.2rem 0 0;
 		font-size: 0.78rem;
-		color: #6b7280;
+		color: #666666;
 		text-align: center;
 	}
 
@@ -282,19 +282,19 @@
 	}
 
 	.axis-text {
-		fill: #374151;
+		fill: #333333;
 		font-size: 11px;
 	}
 
 	.axis-title {
-		fill: #374151;
+		fill: #333333;
 		font-size: 12px;
 		font-weight: 600;
 	}
 
 	.crosshair {
 		fill: none;
-		stroke: #111827;
+		stroke: #121212;
 		stroke-width: 1.5;
 		pointer-events: none;
 	}
@@ -302,8 +302,8 @@
 	.heatmap-tooltip {
 		position: absolute;
 		pointer-events: none;
-		background: #111827;
-		color: #f9fafb;
+		background: #121212;
+		color: #fcfcfc;
 		font-size: 0.78rem;
 		line-height: 1.4;
 		padding: 6px 10px;
@@ -329,21 +329,21 @@
 	.legend-title {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: #374151;
+		color: #333333;
 		text-align: center;
 	}
 
 	.legend-bar {
 		height: 10px;
 		border-radius: 3px;
-		border: 1px solid #e5e7eb;
+		border: 1px solid #e1e1e1;
 	}
 
 	.legend-ticks {
 		position: relative;
 		height: 1.1em;
 		font-size: 0.72rem;
-		color: #6b7280;
+		color: #666666;
 	}
 
 	.legend-ticks span {
@@ -366,14 +366,14 @@
 		align-items: center;
 		gap: 0.35rem;
 		font-size: 0.72rem;
-		color: #6b7280;
+		color: #666666;
 	}
 
 	.legend-swatch {
 		width: 12px;
 		height: 12px;
 		border-radius: 2px;
-		border: 1px solid #d1d5db;
+		border: 1px solid #c1c1c1;
 	}
 
 	.heatmap-actions {
@@ -386,7 +386,7 @@
 	.download-error {
 		align-self: center;
 		font-size: 0.78rem;
-		color: #b91c1c;
+		color: #df3229;
 	}
 
 	.heatmap-table {

@@ -2,7 +2,6 @@ package pngcharts
 
 import (
 	"bytes"
-	"image/color"
 
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
@@ -21,8 +20,8 @@ const (
 	percentHeadroom  = 3.0
 	countHeadroom    = 0.08
 	axisPadding      = 0.05
-	gridColor        = "#e5e7eb"
-	captionColor     = "#6b7280"
+	gridColor        = colorGrid
+	captionColor     = colorFaint
 	outerLeft        = 0.02
 	outerBottom      = 0.06
 	outerRight       = 0.98
@@ -55,11 +54,17 @@ func newChart(title, xLabel, yLabel string) *plot.Plot {
 	chart := plot.New()
 	chart.Title.Text = title
 	chart.Title.TextStyle.Font = face(titleTextSize, false)
+	chart.Title.TextStyle.Color = hexColor(colorText)
+	chart.BackgroundColor = hexColor(colorCard)
 	chart.X.Label.Text = xLabel
 	chart.Y.Label.Text = yLabel
 	for _, axis := range []*plot.Axis{&chart.X, &chart.Y} {
-		axis.Label.TextStyle.Font = face(axisTextSize, false)
+		axis.Label.TextStyle.Font = face(axisTextSize, true)
 		axis.Tick.Label.Font = face(axisTextSize, false)
+		axis.Label.TextStyle.Color = hexColor(colorText)
+		axis.Tick.Label.Color = hexColor(colorText)
+		axis.Color = hexColor(colorFaint)
+		axis.Tick.Color = hexColor(colorFaint)
 	}
 	chart.Legend.Top = true
 	chart.Legend.TextStyle.Font = face(legendTextSize, false)
@@ -199,7 +204,7 @@ func encodePNG(canvas *vgimg.Canvas) ([]byte, error) {
 
 func renderChart(chart *plot.Plot, widthInches float64, meta Meta) ([]byte, error) {
 	width, height := vg.Length(widthInches)*vg.Inch, vg.Length(chartHeight)*vg.Inch
-	canvas := vgimg.NewWith(vgimg.UseWH(width, height), vgimg.UseDPI(chartDPI), vgimg.UseBackgroundColor(color.White))
+	canvas := vgimg.NewWith(vgimg.UseWH(width, height), vgimg.UseDPI(chartDPI), vgimg.UseBackgroundColor(hexColor(colorCard)))
 	chart.Draw(canvasArea(canvas, width, height, outerLeft, outerBottom, outerRight, outerTop))
 	full := draw.New(canvas)
 	full.FillText(textStyle(captionTextSize, hexColor(captionColor), false, text.XCenter),

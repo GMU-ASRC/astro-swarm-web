@@ -2,6 +2,7 @@
 	import ChartCard from '$lib/components/ChartCard.svelte';
 	import type { LevelSweepEntry } from '$lib/ts/evaluation';
 	import { BEST_SERIES_ID, circlinessComparisonConfig, comparisonConfig } from '$lib/ts/levelCharts';
+	import { AXIS } from '$lib/ts/chartBase';
 
 	let {
 		entries,
@@ -78,16 +79,16 @@
 			config={comparisonConfig(
 				series,
 				'capture_rate',
-				'Capture Rate by Ring Size',
-				'Capture rate (%)'
+				'Capture Rate by Number of Defenders',
+				AXIS.captureRate
 			)}
 		/>
 		<ChartCard
 			config={comparisonConfig(
 				series,
 				'risk',
-				'Risk by Ring Size',
-				'Risk (%)'
+				'Risk by Number of Defenders',
+				AXIS.risk
 			)}
 		/>
 		{#if circliness && circlinessSeries.length > 0}

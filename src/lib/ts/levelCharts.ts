@@ -1,6 +1,7 @@
 import type { ChartConfiguration } from 'chart.js';
 
 import {
+	AXIS,
 	COMPARISON_COLORS,
 	FAINT,
 	RISK,
@@ -25,9 +26,9 @@ import {
 export function riskConfig(rows: SweepRow[]): ChartConfiguration {
 	const points = sweepPoints(rows);
 	const options = baseOptions(
-		'Risk by Ring Size',
-		'Risk (%)',
-		'Ring size (n)',
+		'Risk by Number of Defenders',
+		AXIS.rate,
+		AXIS.defenderCount,
 		sweepSource(rows)
 	);
 	options.scales.y = percentScale(options.scales.y) as never;
@@ -38,7 +39,7 @@ export function riskConfig(rows: SweepRow[]): ChartConfiguration {
 			labels: points.map((point) => point.n),
 			datasets: [
 				{
-					label: 'Risk (%)',
+					label: 'Risk',
 					data: points.map(riskOf),
 					borderColor: RISK,
 					backgroundColor: RISK,
@@ -46,7 +47,7 @@ export function riskConfig(rows: SweepRow[]): ChartConfiguration {
 					borderWidth: 2
 				},
 				{
-					label: 'Capture rate (%)',
+					label: 'Capture rate',
 					data: points.map((point) => rateOf(point, 'capture_rate', 'capture_time')),
 					borderColor: SUCCESS,
 					backgroundColor: SUCCESS,
@@ -74,8 +75,8 @@ export function trialRiskConfig(destroyed: number[], resolved: number[]): ChartC
 
 	const options = baseOptions(
 		'Risk per Trial',
-		'Risk (%)',
-		'Trial number (n)',
+		AXIS.risk,
+		AXIS.trial,
 		placementSource(labels.length)
 	);
 	options.scales.y = percentScale(options.scales.y) as never;
@@ -86,7 +87,7 @@ export function trialRiskConfig(destroyed: number[], resolved: number[]): ChartC
 			labels,
 			datasets: [
 				{
-					label: 'Risk in this trial (%)',
+					label: 'Risk in this trial',
 					data: risks,
 					borderColor: RISK,
 					backgroundColor: RISK,
@@ -114,9 +115,9 @@ export function attritionRiskConfig(rows: AttritionRow[]): ChartConfiguration {
 	const points = [...rows].sort((a, b) => a.defenders - b.defenders);
 	const launched = points.reduce((total, point) => total + point.launched, 0);
 	const options = baseOptions(
-		'Risk as the Line Thins',
-		'Risk (%)',
-		'Defenders left (n)',
+		'Risk vs. Defenders Remaining',
+		AXIS.risk,
+		AXIS.defendersRemaining,
 		`${launched} evaders launched across every trial`
 	);
 	options.scales.y = percentScale(options.scales.y) as never;
@@ -127,7 +128,7 @@ export function attritionRiskConfig(rows: AttritionRow[]): ChartConfiguration {
 			labels: points.map((point) => point.defenders),
 			datasets: [
 				{
-					label: 'Risk (%)',
+					label: 'Risk',
 					data: points.map((point) => point.risk),
 					borderColor: RISK,
 					backgroundColor: RISK,
@@ -155,11 +156,11 @@ export function sweepAttritionConfig(series: AttritionSeries[]): ChartConfigurat
 	const labels = [...sizes].sort((a, b) => a - b);
 
 	const options = baseOptions(
-		'Risk as the Line Thins, per Ring',
-		'Risk (%)',
-		'Defenders left (n)',
+		'Risk vs. Defenders Remaining, by Starting Count',
+		AXIS.risk,
+		AXIS.defendersRemaining,
 		rampSource(
-			`${series.length} ${series.length === 1 ? 'ring size' : 'ring sizes'} measured`,
+			`${series.length} ${series.length === 1 ? 'starting count' : 'starting counts'} measured`,
 			chosen.length
 		)
 	);
@@ -190,9 +191,9 @@ export function sweepAttritionConfig(series: AttritionSeries[]): ChartConfigurat
 // With one line per ring size the legend runs long, so the subtitle says how to
 // read the color and that a legend entry can be clicked to isolate one ring.
 function rampSource(detail: string, drawn: number): string {
-	const source = `Ring sweep runs · ${detail}`;
+	const source = `Defender count varied · ${detail}`;
 	if (drawn <= LEGEND_MAX) return source;
-	return `${source} · blue is the smallest ring, red the largest · click a legend entry to isolate it`;
+	return `${source} · blue is the fewest defenders, red the most · click a legend entry to isolate it`;
 }
 
 export const BEST_SERIES_ID = 'best';
@@ -209,7 +210,7 @@ export function comparisonConfig(
 	}
 	const labels = [...sizes].sort((a, b) => a - b);
 
-	const options = baseOptions(title, yTitle, 'Ring size (n)', comparisonSource(entries));
+	const options = baseOptions(title, yTitle, AXIS.defenderCount, comparisonSource(entries));
 	options.scales.y = percentScale(options.scales.y) as never;
 
 	return {
@@ -246,9 +247,9 @@ export function circlinessComparisonConfig(entries: ComparisonEntry[]): ChartCon
 	const labels = [...sizes].sort((a, b) => a - b);
 
 	const options = baseOptions(
-		'Circliness by Ring Size',
-		'Circliness (0 to 1)',
-		'Ring size (n)',
+		'Circliness by Number of Defenders',
+		AXIS.circliness,
+		AXIS.defenderCount,
 		comparisonSource(entries)
 	);
 	options.scales.y = unitScale(options.scales.y) as never;

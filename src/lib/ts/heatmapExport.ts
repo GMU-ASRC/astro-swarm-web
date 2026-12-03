@@ -1,3 +1,5 @@
+import { PALETTE } from '$lib/ts/chartBase';
+
 export type HeatmapLegend = {
 	label: string;
 	ticks: string[];
@@ -15,8 +17,8 @@ export type HeatmapExport = {
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const FONT_FAMILY = 'Helvetica, Arial, sans-serif';
-const TEXT_COLOR = '#374151';
-const MUTED_COLOR = '#6b7280';
+const TEXT_COLOR = PALETTE.text;
+const MUTED_COLOR = PALETTE.faint;
 const PADDING = 24;
 const HEADER_HEIGHT = 58;
 const LEGEND_HEIGHT = 70;
@@ -60,12 +62,12 @@ function legendMarkup(legend: HeatmapLegend, centerX: number, top: number): stri
 		.join('');
 	const swatchX = barX + LEGEND_BAR_WIDTH + 28;
 	const missing = legend.missingColor
-		? `<rect x="${swatchX}" y="${barY - 1}" width="${SWATCH_SIZE}" height="${SWATCH_SIZE}" fill="${legend.missingColor}" stroke="#d1d5db" />
+		? `<rect x="${swatchX}" y="${barY - 1}" width="${SWATCH_SIZE}" height="${SWATCH_SIZE}" fill="${legend.missingColor}" stroke="${PALETTE.grid}" />
 			<text x="${swatchX + SWATCH_SIZE + 6}" y="${barY + 9}" font-size="11" fill="${MUTED_COLOR}">No data</text>`
 		: '';
 	return `<defs><linearGradient id="legend-ramp">${gradientStops}</linearGradient></defs>
 		<text x="${centerX}" y="${top + 12}" text-anchor="middle" font-size="11" font-weight="600" fill="${TEXT_COLOR}">${escapeText(legend.label)}</text>
-		<rect x="${barX}" y="${barY}" width="${LEGEND_BAR_WIDTH}" height="${LEGEND_BAR_HEIGHT}" fill="url(#legend-ramp)" stroke="#e5e7eb" />
+		<rect x="${barX}" y="${barY}" width="${LEGEND_BAR_WIDTH}" height="${LEGEND_BAR_HEIGHT}" fill="url(#legend-ramp)" stroke="${PALETTE.grid}" />
 		${ticks}
 		${missing}`;
 }
@@ -77,7 +79,7 @@ function buildDocument(chart: HeatmapExport): { markup: string; width: number; h
 	const height = HEADER_HEIGHT + plotHeight + LEGEND_HEIGHT + PADDING;
 	const centerX = width / 2;
 	const markup = `<svg xmlns="${SVG_NAMESPACE}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${FONT_FAMILY}">
-		<rect width="${width}" height="${height}" fill="#ffffff" />
+		<rect width="${width}" height="${height}" fill="${PALETTE.card}" />
 		<text x="${centerX}" y="${PADDING + 8}" text-anchor="middle" font-size="16" font-weight="700" fill="${TEXT_COLOR}">${escapeText(chart.title)}</text>
 		<text x="${centerX}" y="${PADDING + 28}" text-anchor="middle" font-size="12" fill="${MUTED_COLOR}">${escapeText(chart.subtitle)}</text>
 		${plotMarkup(chart.plot, PADDING, HEADER_HEIGHT)}

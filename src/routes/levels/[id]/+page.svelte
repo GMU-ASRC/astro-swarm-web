@@ -19,6 +19,7 @@
 		hasAttrition as attritionLevel
 	} from '$lib/ts/levels';
 	import { apiUrl } from '$lib/ts/api';
+	import { AXIS } from '$lib/ts/chartBase';
 	import { barConfig, lineConfig, headlineRatesConfig, detectionRateConfig, captureRateConfig, combinedRatesConfig, timesConfig } from '$lib/ts/charts';
 	import {
 		riskConfig,
@@ -152,7 +153,7 @@
 
 	let sweepGroups = $derived<ReplayGroup[]>([
 		{
-			label: 'Ring size (n)',
+			label: AXIS.defenderCount,
 			cells: sweepRuns.map((run) => ({
 				id: `n${run.n}`,
 				label: run.n,
@@ -588,10 +589,10 @@
 							<ChartCard config={attritionRiskConfig(attrition)} downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/attrition.png`)} />
 						{/if}
 						{#if sweepProgress.length > 0}
-							<WaveHeatmapCard series={sweepProgress} key="capture_rate" title="Capture Rate, Wave by Wave" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-capture.png`)} />
-							<WaveHeatmapCard series={sweepProgress} key="risk" title="Risk, Wave by Wave" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-risk.png`)} />
+							<WaveHeatmapCard series={sweepProgress} key="capture_rate" title="Capture Rate vs. Evaders Faced" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-capture.png`)} />
+							<WaveHeatmapCard series={sweepProgress} key="risk" title="Risk vs. Evaders Faced" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-risk.png`)} />
 							{#if hasAttrition}
-								<WaveHeatmapCard series={sweepProgress} key="defenders" title="Defenders Remaining, Wave by Wave" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-attrition.png`)} />
+								<WaveHeatmapCard series={sweepProgress} key="defenders" title="Defenders Remaining vs. Evaders Faced" downloadUrl={apiUrl(`/api/evaluations/${ev.id}/chart/ring-attrition.png`)} />
 							{/if}
 						{/if}
 						{#if sweepAttrition.length > 0}

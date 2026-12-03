@@ -16,9 +16,9 @@ func Line(outcomes []any, meta Meta) ([]byte, error) {
 		xs = append(xs, float64(index+1))
 		ys = append(ys, 100.0*float64(wins)/float64(index+1))
 	}
-	chart := newChart("Cumulative Win Rate", "Trial number (n)", "Cumulative win rate (%)")
+	chart := newChart("Cumulative Win Rate", axisTrial, axisCumulativeWinRate)
 	addGrid(chart, gridColor, true)
-	if err := addLine(chart, xs, ys, "#1f77b4", lineOptions{label: "Cumulative win rate (%)"}); err != nil {
+	if err := addLine(chart, xs, ys, colorPrimary, lineOptions{label: "Cumulative win rate"}); err != nil {
 		return nil, err
 	}
 	percentAxis(chart, "")
@@ -33,7 +33,7 @@ func sweepRateChart(rows []map[string]any, rateKey, timeKey, lineHex, title, yLa
 	for index, point := range points {
 		ys[index] = sweepRate(point, rateKey, timeKey)
 	}
-	chart := newChart(title, "Ring size (n)", yLabel)
+	chart := newChart(title, axisDefenderCount, yLabel)
 	addGrid(chart, gridColor, true)
 	if err := addLine(chart, xs, ys, lineHex, lineOptions{label: yLabel}); err != nil {
 		return nil, err
@@ -44,11 +44,11 @@ func sweepRateChart(rows []map[string]any, rateKey, timeKey, lineHex, title, yLa
 }
 
 func DetectionRate(rows []map[string]any, meta Meta) ([]byte, error) {
-	return sweepRateChart(rows, "detection_rate", "detection_time", "#2563eb", "Detection Rate by Ring Size", "Detection rate (%)", meta)
+	return sweepRateChart(rows, "detection_rate", "detection_time", colorPrimary, "Detection Rate by Number of Defenders", axisDetectionRate, meta)
 }
 
 func CaptureRate(rows []map[string]any, meta Meta) ([]byte, error) {
-	return sweepRateChart(rows, "capture_rate", "capture_time", "#dc2626", "Capture Rate by Ring Size", "Capture rate (%)", meta)
+	return sweepRateChart(rows, "capture_rate", "capture_time", colorError, "Capture Rate by Number of Defenders", axisCaptureRate, meta)
 }
 
 func Risk(rows []map[string]any, meta Meta) ([]byte, error) {
@@ -60,12 +60,12 @@ func Risk(rows []map[string]any, meta Meta) ([]byte, error) {
 		risks[index] = sweepRisk(point)
 		captures[index] = sweepRate(point, "capture_rate", "capture_time")
 	}
-	chart := newChart("Risk by Ring Size", "Ring size (n)", "Risk (%)")
+	chart := newChart("Risk by Number of Defenders", axisDefenderCount, axisRate)
 	addGrid(chart, gridColor, true)
-	if err := addLine(chart, xs, risks, "#dc2626", lineOptions{label: "Risk (%)"}); err != nil {
+	if err := addLine(chart, xs, risks, colorError, lineOptions{label: "Risk"}); err != nil {
 		return nil, err
 	}
-	if err := addLine(chart, xs, captures, "#16a34a", lineOptions{label: "Capture rate (%)"}); err != nil {
+	if err := addLine(chart, xs, captures, colorSuccess, lineOptions{label: "Capture rate"}); err != nil {
 		return nil, err
 	}
 	percentAxis(chart, "")
@@ -97,13 +97,13 @@ func TrialRisk(destroyedValue, resolvedValue any, meta Meta) ([]byte, error) {
 	for index := range overallLine {
 		overallLine[index] = overall
 	}
-	chart := newChart("Risk per Trial", "Trial number (n)", "Risk (%)")
+	chart := newChart("Risk per Trial", axisTrial, axisRisk)
 	addGrid(chart, gridColor, true)
-	if err := addLine(chart, xs, risks, "#dc2626", lineOptions{label: "Risk in this trial (%)"}); err != nil {
+	if err := addLine(chart, xs, risks, colorError, lineOptions{label: "Risk in this trial"}); err != nil {
 		return nil, err
 	}
 	overallLabel := fmt.Sprintf("Risk across every trial - %s%%", values.FloatRepr(values.RoundTo(overall, 1)))
-	if err := addLine(chart, xs, overallLine, "#6b7280", lineOptions{label: overallLabel, dashed: true}); err != nil {
+	if err := addLine(chart, xs, overallLine, colorFaint, lineOptions{label: overallLabel, dashed: true}); err != nil {
 		return nil, err
 	}
 	percentAxis(chart, "")
@@ -115,9 +115,9 @@ func Attrition(rows []map[string]any, meta Meta) ([]byte, error) {
 	points := sortedBy(rows, "defenders")
 	xs := column(points, "defenders", 0)
 	ys := column(points, "risk", 0.0)
-	chart := newChart("Risk as the Line Thins", "Defenders left (n)", "Risk (%)")
+	chart := newChart("Risk vs. Defenders Remaining", axisDefendersRemaining, axisRisk)
 	addGrid(chart, gridColor, true)
-	if err := addLine(chart, xs, ys, "#dc2626", lineOptions{label: "Risk (%)", marker: true}); err != nil {
+	if err := addLine(chart, xs, ys, colorError, lineOptions{label: "Risk", marker: true}); err != nil {
 		return nil, err
 	}
 	percentAxis(chart, "")

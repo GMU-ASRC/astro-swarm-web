@@ -1,23 +1,38 @@
 import type { Chart, ChartConfiguration, LegendItem } from 'chart.js';
 
-export const GRID = '#e5e7eb';
-export const TEXT = '#374151';
-export const FAINT = '#6b7280';
+export const PALETTE = {
+	card: '#fcfcfc',
+	grid: '#e1e1e1',
+	text: '#333333',
+	faint: '#666666',
+	primary: '#0770ef',
+	error: '#f53f33',
+	errorSoft: '#f45a52',
+	success: '#319a84',
+	successSoft: '#3cc0a4',
+	warning: '#f7b74e'
+} as const;
 
-export const DETECTION = '#2563eb';
-export const CAPTURE = '#dc2626';
-export const SUCCESS = '#4ade80';
-export const RISK = '#dc2626';
+export const GRID = PALETTE.grid;
+export const TEXT = PALETTE.text;
+export const FAINT = PALETTE.faint;
+
+export const DETECTION = PALETTE.primary;
+export const CAPTURE = PALETTE.error;
+export const SUCCESS = PALETTE.success;
+export const RISK = PALETTE.error;
+
+export const OUTCOME_COLORS = [PALETTE.successSoft, PALETTE.errorSoft, PALETTE.warning];
 
 export const COMPARISON_COLORS = [
-	'#2563eb',
-	'#16a34a',
-	'#d97706',
-	'#9333ea',
-	'#0891b2',
-	'#db2777',
-	'#65a30d',
-	'#e11d48'
+	'#0770ef',
+	'#7926cb',
+	'#ff0881',
+	'#319a84',
+	'#d38d37',
+	'#064491',
+	'#a06adb',
+	'#1b5249'
 ];
 
 const PERCENT_CEILING = 100;
@@ -41,6 +56,26 @@ const RAMP_END_HUE = 0;
 export const LEGEND_MAX = 8;
 const PERCENT_TICK_STEP = 25;
 const VALUE_HEADROOM = '8%';
+
+export const AXIS = {
+	trial: 'Trial',
+	outcome: 'Outcome',
+	defenderCount: 'Number of defenders, n',
+	defendersRemaining: 'Defenders remaining',
+	defendersRemainingShare: 'Defenders remaining (% of n)',
+	evadersFaced: 'Evaders faced (cumulative)',
+	elapsed: 'Time since launch (s)',
+	shareOfTrials: 'Share of trials (%)',
+	shareOfEvaders: 'Share of evaders (%)',
+	cumulativeWinRate: 'Cumulative win rate (%)',
+	detectionRate: 'Detection rate (%)',
+	captureRate: 'Capture rate (%)',
+	rate: 'Rate (%)',
+	risk: 'Risk (%)',
+	circliness: 'Circliness (0–1)'
+} as const;
+
+const AXIS_TITLE_FONT = { size: 12, weight: 600 } as const;
 
 export type SweepRow = {
 	n: number;
@@ -111,13 +146,13 @@ export function baseOptions(
 		},
 		scales: {
 			y: {
-				title: { display: true, text: yTitle, color: TEXT },
+				title: { display: true, text: yTitle, color: TEXT, font: AXIS_TITLE_FONT },
 				ticks: { color: TEXT },
 				grid: { color: GRID },
 				grace: VALUE_HEADROOM
 			},
 			x: {
-				title: { display: true, text: xTitle, color: TEXT },
+				title: { display: true, text: xTitle, color: TEXT, font: AXIS_TITLE_FONT },
 				ticks: { color: TEXT },
 				grid: { color: GRID },
 				offset: true
@@ -154,13 +189,13 @@ export function categoryLegend<T extends ReturnType<typeof baseOptions>>(options
 }
 
 export function placementSource(trials: number): string {
-	return `Placement runs · ${trials} ${trials === 1 ? 'trial' : 'trials'}`;
+	return `Randomized placements · ${trials} ${trials === 1 ? 'trial' : 'trials'}`;
 }
 
 export function sweepSource(rows: SweepRow[]): string {
-	if (rows.length === 0) return 'Ring sweep runs';
+	if (rows.length === 0) return 'Defender count varied';
 	const sizes = rows.map((row) => row.n);
-	return `Ring sweep runs · n = ${Math.min(...sizes)}–${Math.max(...sizes)}`;
+	return `Defender count varied · n = ${Math.min(...sizes)}–${Math.max(...sizes)}`;
 }
 
 export function percentScale(scale: object) {

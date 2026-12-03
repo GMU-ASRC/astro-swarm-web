@@ -25,22 +25,22 @@ func Times(detectionValue, captureValue any, meta Meta) ([]byte, error) {
 		return output
 	}
 	detections, captures := clamp(detectionTimes), clamp(captureTimes)
-	chart := newChart("Detection and Capture Times", "Trial number (n)", "Time (s)")
+	chart := newChart("Detection and Capture Times", axisTrial, axisElapsed)
 	addGrid(chart, gridColor, false)
 	tallest := 0.0
 	for index := 0; index < count; index++ {
 		trial := float64(index + 1)
-		detectionBar, err := addBar(chart, trial-timesBarWidth, trial, detections[index], "#4ade80")
+		detectionBar, err := addBar(chart, trial-timesBarWidth, trial, detections[index], colorPrimary)
 		if err != nil {
 			return nil, err
 		}
-		captureBar, err := addBar(chart, trial, trial+timesBarWidth, captures[index], "#f87171")
+		captureBar, err := addBar(chart, trial, trial+timesBarWidth, captures[index], colorError)
 		if err != nil {
 			return nil, err
 		}
 		if index == 0 {
-			chart.Legend.Add("Detection time (s)", detectionBar)
-			chart.Legend.Add("Capture time (s)", captureBar)
+			chart.Legend.Add("Detection", detectionBar)
+			chart.Legend.Add("Capture", captureBar)
 		}
 		tallest = max(tallest, detections[index], captures[index])
 	}
@@ -53,6 +53,7 @@ func Times(detectionValue, captureValue any, meta Meta) ([]byte, error) {
 		padding := (high - low) * axisPadding
 		chart.X.Min, chart.X.Max = low-padding, high+padding
 	}
+	chart.X.Tick.Marker = integerTicks{}
 	return renderChart(chart, wideChartWidth, meta)
 }
 
@@ -72,8 +73,8 @@ func Bar(outcomes []any, meta Meta) ([]byte, error) {
 		100.0 * float64(counts["lose"]) / total,
 		100.0 * float64(counts["timeout"]) / total,
 	}
-	fills := []string{"#4ade80", "#f87171", "#fbbf24"}
-	chart := newChart("Outcome Breakdown", "Outcome", "Share of trials (%)")
+	fills := []string{colorSuccessSoft, colorErrorSoft, colorWarning}
+	chart := newChart("Outcome Breakdown", axisOutcome, axisShareOfTrials)
 	addGrid(chart, gridColor, false)
 	marks := dataTexts{}
 	for index, share := range shares {
@@ -84,7 +85,7 @@ func Bar(outcomes []any, meta Meta) ([]byte, error) {
 		}
 		chart.Legend.Add(labels[index], bar)
 		marks = append(marks, dataText{x: center, y: share + 1.5, label: fmt.Sprintf("%.0f%%", math.RoundToEven(share)),
-			style: textStyle(9, hexColor("#374151"), false, text.XCenter)})
+			style: textStyle(9, hexColor(colorText), false, text.XCenter)})
 	}
 	chart.Add(marks)
 	chart.NominalX(labels...)
