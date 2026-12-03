@@ -11,7 +11,6 @@ import (
 const (
 	AssaultTrialSeedOffset = 1100000 // rng seed offset for the placement trials of an assault job
 	AssaultSweepSeedOffset = 3300000 // rng seed offset for the ring sweep of an assault job
-	AssaultReplayTrials    = 25      // count, placement trials that keep a frame recording
 	AssaultReplaySweepNMax = 20      // count, largest defender count that still records a replay
 	AssaultReplaySweepMax  = 4       // count, trials per defender count that still record a replay
 	SweepProgressMax       = 60      // count, evaders a ring's progress curve is drawn out to
@@ -67,7 +66,7 @@ func buildAssaultTrials(options Options) []assaultJob {
 			defenders:  defenders,
 			seed:       options.Seed + AssaultTrialSeedOffset + int64(trial),
 			placements: placements,
-			record:     options.Record && (streaming || trial < AssaultReplayTrials),
+			record:     options.Record,
 		})
 	}
 	return jobs
