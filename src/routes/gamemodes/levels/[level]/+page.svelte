@@ -10,6 +10,7 @@
 		LevelSweepEntry,
 		PlayerListItem
 	} from '$lib/ts/evaluation';
+	import { latestAndBestEntries } from '$lib/ts/entryFilter';
 	import { canonicalLevelId, hasAttrition, isStream, isSupply, isSwarm, type LevelInfo } from '$lib/ts/levels';
 
 	type View = 'entries' | 'leaderboard' | 'comparison';
@@ -72,10 +73,15 @@
 	let endDate = $state('');
 
 	let entries = $derived(
-		players.filter(
-			(player) => canonicalLevelId(player.level_id) === level.id && player.status !== 'cancelled'
+		latestAndBestEntries(
+			players.filter(
+				(player) => canonicalLevelId(player.level_id) === level.id && player.status !== 'cancelled'
+			),
+			(player) => player.defender_count
 		)
 	);
+
+	let comparisonEntries = $derived(latestAndBestEntries(comparison, (entry) => entry.defenders));
 
 	let shown = $derived(
 		entries
@@ -190,7 +196,7 @@
 	{:else if view === 'comparison'}
 		<div class="shell shell-wide panel">
 			<LevelComparison
-				entries={comparison}
+				entries={comparisonEntries}
 				attrition={hasAttrition(level.number)}
 				circliness={isStream(level.number)}
 			/>
@@ -383,7 +389,7 @@
 
 	.entry-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
 		gap: 0.75rem;
 	}
 
