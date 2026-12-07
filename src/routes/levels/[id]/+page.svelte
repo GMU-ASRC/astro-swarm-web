@@ -28,7 +28,7 @@
 		sweepAttritionConfig,
 	} from '$lib/ts/levelCharts';
 	import { swarmOutcomeLabel, supplyOutcomeLabel, supplyPlanetCount, type PlayerEvaluation, type Replay } from '$lib/ts/evaluation';
-	import { EVADER_CONFIG, PILOT_EVADER_CONFIG, LEADER_CONFIG, configRows, defenderConfig } from '$lib/ts/shipConfig';
+	import { EVADER_CONFIG, PILOT_EVADER_CONFIG, LEADER_CONFIG, assaultEvaderConfig, configRows, defenderConfig } from '$lib/ts/shipConfig';
 	import { FARP_LEVELS, levelById } from '$lib/ts/levels';
 
 	interface PageData {
@@ -79,10 +79,15 @@
 	let captureRate = $derived(ev.results?.capture_rate ?? rateOf(captureTimes));
 	let meanGoalTime = $derived(mean(goalTimes));
 
-	let defenderRows = $derived(configRows(defenderConfig(ev.algorithm)));
-	let evaderRows = $derived(
-		configRows(isSwarm ? LEADER_CONFIG : isPilot && !isSupply ? PILOT_EVADER_CONFIG : EVADER_CONFIG)
-	);
+	let defenderSettings = $derived(defenderConfig(ev.algorithm));
+	let defenderRows = $derived(configRows(defenderSettings));
+	let evaderSettings = $derived.by(() => {
+		if (isSwarm) return LEADER_CONFIG;
+		if (isPilot && !isSupply) return PILOT_EVADER_CONFIG;
+		if (isAssault) return assaultEvaderConfig(defenderSettings, levelNumber);
+		return EVADER_CONFIG;
+	});
+	let evaderRows = $derived(configRows(evaderSettings));
 	let pilotOutcome = $derived(outcomes[0] ?? 'timeout');
 	let pilotDetect = $derived(detectionTimes[0] ?? -1);
 	let pilotCapture = $derived(captureTimes[0] ?? -1);
@@ -553,7 +558,9 @@
 									? 'Five evaders per planet drive straight at it from the arena edges. The player flies an unarmed shuttle that reads to the defenders as an ally, so it steers the line through their own algorithm rather than fighting.'
 									: isPilot
 										? 'The evader is flown by the player from a chosen point on the outer ring.'
-										: 'The evader drives straight at the planet from a random point on the outer ring.'}
+										: levelNumber === 5
+											? 'Waves of five evaders drive straight at the planet from the arena edges.'
+											: 'The evader drives straight at the planet from a random point on the outer ring.'}
 						</p>
 					</div>
 				</div>
@@ -753,11 +760,11 @@
 	}
 
 	.headline {
-		margin-bottom: 2rem;
+		margin-bottom: 1.25rem;
 	}
 
 	.headline-value {
-		font-size: clamp(2rem, 6vw, 3.2rem);
+		font-size: clamp(1.8rem, 5vw, 2.6rem);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -782,8 +789,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1.25rem;
-		margin-top: 1rem;
-		font-size: 0.875rem;
+		margin-top: 0.6rem;
+		font-size: 0.85rem;
 	}
 
 	.tally-win {
@@ -800,19 +807,33 @@
 
 	.stat-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+		gap: 0.5rem;
+	}
+
+	.stat {
+		padding: 0.75rem 0.9rem;
+	}
+
+	.stat-value {
+		font-size: 1.3rem;
+	}
+
+	.stat-label {
+		margin-top: 0.25rem;
+		font-size: 0.72rem;
+		line-height: 1.35;
 	}
 
 	.config-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-		gap: 0.75rem;
-		margin-top: 2.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+		gap: 0.5rem;
+		margin-top: 1.25rem;
 	}
 
 	.config {
-		padding: 1.4rem;
+		padding: 1rem 1.2rem;
 	}
 
 	.config-title {
@@ -830,9 +851,9 @@
 	.config-rows {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		gap: 0.5rem 1rem;
-		margin-top: 1rem;
-		font-size: 0.875rem;
+		gap: 0.3rem 1rem;
+		margin-top: 0.7rem;
+		font-size: 0.85rem;
 	}
 
 	.config-rows dt {
@@ -845,7 +866,7 @@
 	}
 
 	.config-note {
-		margin-top: 1rem;
+		margin-top: 0.7rem;
 		font-size: 0.78rem;
 		line-height: 1.55;
 		color: var(--color-faint);
@@ -853,9 +874,9 @@
 
 	.chart-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
-		gap: 1rem;
-		margin-top: 2.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+		gap: 0.75rem;
+		margin-top: 1.5rem;
 	}
 
 	.block {

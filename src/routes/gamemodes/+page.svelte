@@ -59,7 +59,7 @@
 		{#each modes as mode}
 			<a href={mode.href} class="card-link mode">
 				<div class="mode-art">
-					<Spaceship variant={mode.variant} size="88" />
+					<Spaceship variant={mode.variant} size="56" />
 				</div>
 
 				<div class="mode-body">
@@ -67,16 +67,18 @@
 					<p class="mode-tagline">{mode.tagline}</p>
 					<p class="mode-blurb">{mode.blurb}</p>
 
-					<div class="mode-facts">
-						{#each mode.facts as fact}
-							<span class="badge">{fact}</span>
-						{/each}
-					</div>
+					<div class="mode-foot">
+						<div class="mode-facts">
+							{#each mode.facts as fact}
+								<span class="badge">{fact}</span>
+							{/each}
+						</div>
 
-					<span class="mode-cta">
-						Open mode
-						<Icon icon="ph:arrow-right-bold" width="14" />
-					</span>
+						<span class="mode-cta">
+							Open mode
+							<Icon icon="ph:arrow-right-bold" width="14" />
+						</span>
+					</div>
 				</div>
 			</a>
 		{/each}
@@ -87,14 +89,15 @@
 	.modes {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding-bottom: 6rem;
+		gap: 0.6rem;
+		padding-bottom: 4rem;
 	}
 
 	.mode {
 		display: flex;
-		gap: 1.75rem;
-		padding: 2rem;
+		align-items: flex-start;
+		gap: 1.25rem;
+		padding: 1.1rem 1.4rem;
 	}
 
 	.mode-art {
@@ -102,41 +105,49 @@
 	}
 
 	.mode-body {
+		flex: 1;
 		min-width: 0;
 	}
 
 	.mode-name {
-		font-size: 1.4rem;
+		font-size: 1.15rem;
 		font-weight: 600;
 	}
 
 	.mode-tagline {
-		margin-top: 0.3rem;
-		font-size: 0.78rem;
+		margin-top: 0.15rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--color-faint);
 	}
 
 	.mode-blurb {
-		margin-top: 1rem;
-		font-size: 0.9rem;
-		line-height: 1.65;
+		margin-top: 0.5rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
 		color: var(--color-dim);
+	}
+
+	.mode-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
 	}
 
 	.mode-facts {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
-		margin-top: 1.25rem;
 	}
 
 	.mode-cta {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		margin-top: 1.5rem;
 		font-size: 0.85rem;
 		font-weight: 500;
 		color: var(--color-brand-hover);
@@ -145,8 +156,8 @@
 	@media (max-width: 640px) {
 		.mode {
 			flex-direction: column;
-			gap: 1.25rem;
-			padding: 1.5rem;
+			gap: 0.75rem;
+			padding: 1rem;
 		}
 	}
 </style>

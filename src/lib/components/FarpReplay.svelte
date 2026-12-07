@@ -332,8 +332,9 @@
 
 	.player-bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem 0.6rem;
 	}
 
 	.player-bar-sub {

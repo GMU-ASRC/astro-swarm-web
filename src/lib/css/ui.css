@@ -24,8 +24,22 @@
 
 	@media (max-width: 640px) {
 		.shell {
-			padding-left: 1.25rem;
-			padding-right: 1.25rem;
+			padding-left: 1rem;
+			padding-right: 1rem;
+		}
+
+		.page-head {
+			padding-top: 2rem;
+			padding-bottom: 1.25rem;
+			margin-bottom: 1.5rem;
+		}
+
+		.page-title {
+			overflow-wrap: anywhere;
+		}
+
+		.page-lede {
+			font-size: 0.9rem;
 		}
 	}
 

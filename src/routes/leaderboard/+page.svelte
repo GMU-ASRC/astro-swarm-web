@@ -144,4 +144,18 @@
 		font-size: 0.75rem;
 		color: var(--color-faint);
 	}
+
+	@media (max-width: 640px) {
+		.row {
+			flex-wrap: wrap;
+			gap: 0.4rem 0.75rem;
+			padding: 0.85rem 1rem;
+		}
+
+		.numbers {
+			order: 3;
+			flex-basis: 100%;
+			text-align: left;
+		}
+	}
 </style>

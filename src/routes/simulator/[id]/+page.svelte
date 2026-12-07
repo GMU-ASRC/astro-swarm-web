@@ -142,7 +142,7 @@
 
 	.stat-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
 		gap: 0.75rem;
 	}
 

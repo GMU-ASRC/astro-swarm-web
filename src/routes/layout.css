@@ -130,6 +130,13 @@ body {
 	color: var(--color-body);
 	font-family: var(--font-body);
 	-webkit-font-smoothing: antialiased;
+	overflow-x: clip;
+}
+
+img,
+video,
+canvas {
+	max-width: 100%;
 }
 
 h1,

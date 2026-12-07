@@ -152,7 +152,7 @@
 
 	.config {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
 		gap: 0.6rem;
 		margin: 0;
 	}

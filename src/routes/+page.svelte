@@ -192,7 +192,7 @@
 
 	.mode-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
 		gap: 1rem;
 		margin-top: 2rem;
 	}
@@ -239,7 +239,7 @@
 
 	.team-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
 		gap: 1rem;
 		margin-top: 2rem;
 	}

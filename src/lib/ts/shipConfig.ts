@@ -60,6 +60,13 @@ export function defenderConfig(scripts: any[]): ShipConfig {
 	return config;
 }
 
+export const ATTRITION_EVADER_SPEED_BONUS = 1;
+
+export function assaultEvaderConfig(defender: ShipConfig, levelNumber: number): ShipConfig {
+	const speedBonus = levelNumber === 4 ? ATTRITION_EVADER_SPEED_BONUS : 0;
+	return { ...EVADER_CONFIG, speed: defender.speed + speedBonus };
+}
+
 export function configRows(config: ShipConfig): { label: string; value: string }[] {
 	return [
 		{ label: 'Speed', value: `${config.speed.toFixed(2)} m/s` },

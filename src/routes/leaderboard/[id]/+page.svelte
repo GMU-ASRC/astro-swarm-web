@@ -172,7 +172,7 @@
 
 	.stat-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
 		gap: 0.75rem;
 	}
 
@@ -183,7 +183,7 @@
 
 	.level-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
 		gap: 0.75rem;
 	}
 
