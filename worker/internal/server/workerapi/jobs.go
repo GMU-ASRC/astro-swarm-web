@@ -39,13 +39,18 @@ func (api *API) register(w http.ResponseWriter, r *http.Request) error {
 	}
 	now := pytime.Now()
 	if worker == nil {
-		_, err = api.deps.Store.Pool.Exec(ctx, `INSERT INTO workers (id, name, hostname, enabled, reported_status, current_job_id, last_seen, created_at)
-			VALUES ($1, $2, $3, true, 'idle', NULL, $4, $4)`,
-			workerID, textField(data, "name", "worker", 80), textField(data, "hostname", "", 120), now)
+		name := textField(data, "name", "worker", 80)
+		enabled, err := retireOfflineNamesakes(ctx, api.deps.Store.Pool, name, workerID, now)
 		if err != nil {
 			return err
 		}
-		httpx.WriteJSON(w, http.StatusOK, map[string]any{"enabled": true})
+		_, err = api.deps.Store.Pool.Exec(ctx, `INSERT INTO workers (id, name, hostname, enabled, reported_status, current_job_id, last_seen, created_at)
+			VALUES ($1, $2, $3, $4, 'idle', NULL, $5, $5)`,
+			workerID, name, textField(data, "hostname", "", 120), enabled, now)
+		if err != nil {
+			return err
+		}
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"enabled": enabled})
 		return nil
 	}
 	hostname := ""
