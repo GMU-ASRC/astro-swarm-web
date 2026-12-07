@@ -35,6 +35,9 @@ const (
 	SiegeEvaders     = 5    // count, evaders that arrive together in a siege
 	SiegeEdgeInset   = 60.0 // pixels the siege spawn band sits inside the arena border
 	SiegeAngleJitter = 0.35 // radians a siege spawn bearing may wander inside its slice
+	SiegeWaveMax     = 5
+
+	AttritionEvaderSpeedBonus = 1.0
 
 	AssaultTailFrames   = 180 // frames recorded after the last evader of a siege is resolved
 	AssaultRecordStride = 3   // physics frames per recorded frame, so a long run stays replayable
@@ -67,11 +70,15 @@ type AssaultRules struct {
 	VanishOnDetect    bool
 	TrackCircliness   bool
 	StreamScales      bool
+	EvaderSpeedBonus  float64
 }
 
 func RulesFor(levelID string) AssaultRules {
 	number := LevelNumber(levelID)
 	rules := AssaultRules{Arena: ArenaFor(levelID), Mode: AssaultMode(levelID), DestroysDefenders: IsAttritionLevel(levelID)}
+	if number == 4 {
+		rules.EvaderSpeedBonus = AttritionEvaderSpeedBonus * blocks.PixelsPerMeter
+	}
 	if rules.Mode == AssaultModeStream {
 		rules.TrackCircliness = true
 		rules.VanishOnDetect = number == 1
@@ -141,6 +148,7 @@ func RunAssaultMatch(input AssaultInput) AssaultOutput {
 	groupWaves := input.Rules.Mode == AssaultModeGroupWaves
 	groupWaveSize := max(1, len(input.Placements))
 	groupWavesLaunched := 0
+	siegeWavesLaunched := 0
 	streamTotal, streamInterval := streamPlan(input.Rules, len(input.Placements))
 	world := sim.NewWorld(godot.NewRNGFromInt(input.Seed), input.SinglePrecision)
 	spawnRNG := godot.NewRNGFromInt(input.Seed + WaveSpawnSeedShift)
@@ -190,7 +198,7 @@ func RunAssaultMatch(input AssaultInput) AssaultOutput {
 		}
 		ship := sim.NewShip(sim.TeamEvader, enemyProgram)
 		ship.ArenaSize = arena.Size
-		ship.SpeedMult = evaderSpeedMult(live, config.Speed)
+		ship.SpeedMult = evaderSpeedMult(live, config.Speed, input.Rules.EvaderSpeedBonus)
 		ship.CollisionsEnabled = false
 		ship.IsEvader = true
 		ship.Position = spawn
@@ -200,13 +208,18 @@ func RunAssaultMatch(input AssaultInput) AssaultOutput {
 		output.Launched++
 	}
 
-	if siege {
+	launchSiegeWave := func() {
 		base := spawnRNG.Randf() * godot.Tau
 		for index := 0; index < SiegeEvaders; index++ {
 			slice := godot.Tau * float64(index) / float64(SiegeEvaders)
 			angle := base + slice + spawnRNG.RandfRange(-SiegeAngleJitter, SiegeAngleJitter)
 			launch(SiegeEdgePoint(arena, angle))
 		}
+		siegeWavesLaunched++
+	}
+
+	if siege {
+		launchSiegeWave()
 	}
 
 	launchGroupWave := func() {
@@ -295,7 +308,7 @@ func RunAssaultMatch(input AssaultInput) AssaultOutput {
 				killDefender(defenders, catcher)
 				output.DefendersLost++
 				genomes.update(live, len(output.Frames))
-				matchEvaderSpeeds(inFlight, live, config.Speed)
+				matchEvaderSpeeds(inFlight, live, config.Speed, input.Rules.EvaderSpeedBonus)
 			}
 			output.Samples = append(output.Samples, AttritionSample{Defenders: entry.atLaunch, Remaining: len(live), Destroyed: true})
 		}
@@ -324,7 +337,15 @@ func RunAssaultMatch(input AssaultInput) AssaultOutput {
 				}
 			}
 		} else if siege {
-			if allSlotsFree(inFlight) {
+			if !allSlotsFree(inFlight) {
+				gap = WaveGapFrames
+			} else if siegeWavesLaunched < SiegeWaveMax && len(live) > 0 {
+				gap--
+				if gap <= 0 {
+					gap = WaveGapFrames
+					launchSiegeWave()
+				}
+			} else {
 				if endFrame < 0 {
 					endFrame = frame + AssaultTailFrames
 				}

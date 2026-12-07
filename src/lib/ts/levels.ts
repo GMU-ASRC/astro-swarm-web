@@ -77,7 +77,7 @@ export const FARP_LEVELS: LevelInfo[] = [
 		piloted: false,
 		variant: 'red',
 		summary:
-			'Five to twenty scattered defenders face evaders one at a time, each from a fresh bearing and at the same speed as the defenders, and a capture destroys the defender as well as the evader. Every kill costs a body, and the run ends when the line is spent. The level plays five waves; the benchmark keeps sending them until nothing is left to stop them.',
+			'Five to twenty scattered defenders face evaders one at a time, each from a fresh bearing and 1 m/s faster than the defenders, and a capture destroys the defender as well as the evader. Every kill costs a body, and the run ends when the line is spent. The level plays five waves; the benchmark keeps sending them until nothing is left to stop them.',
 		rateLabel: 'capture success rate'
 	},
 	{
@@ -90,7 +90,7 @@ export const FARP_LEVELS: LevelInfo[] = [
 		piloted: false,
 		variant: 'purple',
 		summary:
-			'No waves. Five evaders spawn at once around the edges of the arena and all drive at the planet at the same speed as the defenders, arriving in a stagger. Attrition is on, so every capture costs a defender, and a line of five to twenty has to make five clean trades.',
+			'Five evaders spawn at once around the edges of the arena and all drive at the planet at the same speed as the defenders, arriving in a stagger. Once a wave is resolved the next one launches, up to five waves or until no defenders are left. Attrition is on, so every capture costs a defender.',
 		rateLabel: 'capture success rate'
 	},
 	{
