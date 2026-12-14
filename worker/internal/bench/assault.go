@@ -38,6 +38,7 @@ const (
 	SiegeWaveMax     = 5
 
 	AttritionEvaderSpeedBonus = 1.0
+	MinEvaderSpeedMeters      = 2.0
 
 	AssaultTailFrames   = 180 // frames recorded after the last evader of a siege is resolved
 	AssaultRecordStride = 3   // physics frames per recorded frame, so a long run stays replayable
