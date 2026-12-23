@@ -3,11 +3,8 @@ package objects
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"time"
 
@@ -78,11 +75,6 @@ func (store *Store) PutBytes(ctx context.Context, key string, content []byte, co
 	return err
 }
 
-func (store *Store) PutFile(ctx context.Context, key string, path string, contentType string) error {
-	_, err := store.client.FPutObject(ctx, store.bucket, key, path, minio.PutObjectOptions{ContentType: contentType})
-	return err
-}
-
 func (store *Store) DownloadToFile(ctx context.Context, key string, path string) error {
 	return store.client.FGetObject(ctx, store.bucket, key, path, minio.GetObjectOptions{})
 }
@@ -118,23 +110,6 @@ func (store *Store) Exists(ctx context.Context, key string) bool {
 
 func (store *Store) Remove(ctx context.Context, key string) error {
 	return store.client.RemoveObject(ctx, store.bucket, key, minio.RemoveObjectOptions{})
-}
-
-func (store *Store) SHA256(ctx context.Context, key string) (string, error) {
-	object, _, err := store.Open(ctx, key)
-	if err != nil {
-		return "", err
-	}
-	defer object.Close()
-	return HashReader(object)
-}
-
-func HashReader(reader io.Reader) (string, error) {
-	hasher := sha256.New()
-	if _, err := io.Copy(hasher, reader); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(hasher.Sum(nil)), nil
 }
 
 func IsNotFound(err error) bool {

@@ -18,7 +18,6 @@ import (
 	"astroswarm/worker/internal/server/migrations"
 	"astroswarm/worker/internal/server/objects"
 	"astroswarm/worker/internal/server/store"
-	"astroswarm/worker/internal/server/transfer"
 )
 
 func main() {
@@ -40,10 +39,8 @@ func main() {
 		err = migrate(ctx, serverConfig, logger, arguments)
 	case "backup":
 		_, err = backup.Make(ctx, serverConfig.DatabaseURL, serverConfig.UploadDir, serverConfig.BackupDir, logger)
-	case "transfer":
-		err = transferDatabase(ctx, serverConfig, logger, arguments)
 	default:
-		err = fmt.Errorf("unknown command %q, expected serve, migrate, backup or transfer", command)
+		err = fmt.Errorf("unknown command %q, expected serve, migrate or backup", command)
 	}
 	if err != nil {
 		logger.Printf("[ERROR] %v", err)
@@ -132,17 +129,4 @@ func migrate(ctx context.Context, serverConfig config.Config, logger *log.Logger
 		UploadDir:     serverConfig.UploadDir,
 		Objects:       objectStore,
 	})
-}
-
-func transferDatabase(ctx context.Context, serverConfig config.Config, logger *log.Logger, arguments []string) error {
-	flags := flag.NewFlagSet("transfer", flag.ContinueOnError)
-	verifyOnly := flags.Bool("verify-only", false, "only compare the source and target databases")
-	if err := flags.Parse(arguments); err != nil {
-		return err
-	}
-	return transfer.Run(ctx, transfer.Options{
-		SourceURL:  serverConfig.DatabaseURL,
-		TargetURL:  os.Getenv("TARGET_DATABASE_URL"),
-		VerifyOnly: *verifyOnly,
-	}, logger)
 }

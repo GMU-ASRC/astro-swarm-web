@@ -25,7 +25,8 @@ type Deps struct {
 }
 
 func New(serverConfig config.Config, database *store.Store, objectStore objects.Backend, logger *log.Logger) *Deps {
-	files := benchmarks.NewFiles(serverConfig.UploadDir)
+	remote, _ := objectStore.(*objects.Store)
+	files := benchmarks.NewFiles(serverConfig.UploadDir).WithObjects(remote)
 	return &Deps{
 		Config:   serverConfig,
 		Store:    database,

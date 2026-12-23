@@ -183,7 +183,5 @@ func All() []Migration {
 		binaryColumnsMigration{},
 		convertReplaysMigration{},
 		retireLegacyReplaysMigration{},
-		copyRunFilesMigration{},
-		removeLocalRunFilesMigration{},
 	}
 }

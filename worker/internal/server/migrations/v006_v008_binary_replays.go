@@ -59,7 +59,7 @@ func (convertReplaysMigration) Describe(ctx context.Context, run *Context) []str
 }
 
 func (convertReplaysMigration) Run(ctx context.Context, run *Context) error {
-	files := benchmarks.NewFiles(run.UploadDir)
+	files := benchmarks.NewFiles(run.UploadDir).WithObjects(run.Objects)
 	summary, err := benchmarks.ConvertPendingRuns(ctx, run.Pool, files, conversionBatchSize, func(done int, summary benchmarks.ConvertSummary) {
 		run.Log("Checked %d runs: %d converted, %d kept in the old format", done, summary.Converted, summary.Kept)
 	})
@@ -74,7 +74,7 @@ func (convertReplaysMigration) Run(ctx context.Context, run *Context) error {
 }
 
 func (convertReplaysMigration) Verify(ctx context.Context, run *Context) []string {
-	files := benchmarks.NewFiles(run.UploadDir)
+	files := benchmarks.NewFiles(run.UploadDir).WithObjects(run.Objects)
 	problems, err := benchmarks.VerifyConvertedRuns(ctx, run.Pool, files, conversionBatchSize, func(done int) {
 		run.Log("Verified %d converted runs", done)
 	})
@@ -108,7 +108,7 @@ func (retireLegacyReplaysMigration) Run(ctx context.Context, run *Context) error
 	if converted != statusDone {
 		return fmt.Errorf("migration 007 convert_replay_files must be done first")
 	}
-	files := benchmarks.NewFiles(run.UploadDir)
+	files := benchmarks.NewFiles(run.UploadDir).WithObjects(run.Objects)
 	problems, err := benchmarks.RetireAllLegacy(ctx, run.Pool, files, conversionBatchSize, func(removed int) {
 		run.Log("Removed %d old replay files", removed)
 	})
@@ -123,7 +123,7 @@ func (retireLegacyReplaysMigration) Run(ctx context.Context, run *Context) error
 }
 
 func (retireLegacyReplaysMigration) Verify(ctx context.Context, run *Context) []string {
-	files := benchmarks.NewFiles(run.UploadDir)
+	files := benchmarks.NewFiles(run.UploadDir).WithObjects(run.Objects)
 	rows, err := run.Pool.Query(ctx, "SELECT id, binary_key FROM benchmark_runs WHERE binary_key IS NOT NULL AND frames_key IS NULL")
 	if err != nil {
 		return []string{err.Error()}

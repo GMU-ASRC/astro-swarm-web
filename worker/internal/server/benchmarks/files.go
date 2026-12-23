@@ -3,10 +3,13 @@ package benchmarks
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"astroswarm/worker/internal/server/objects"
 )
 
 const (
@@ -26,11 +29,17 @@ var (
 )
 
 type Files struct {
-	root string
+	root   string
+	remote *objects.Store
 }
 
 func NewFiles(uploadDir string) *Files {
 	return &Files{root: filepath.Join(uploadDir, "replays")}
+}
+
+func (files *Files) WithObjects(remote *objects.Store) *Files {
+	files.remote = remote
+	return files
 }
 
 func checkName(name string) error {
@@ -121,18 +130,13 @@ func (files *Files) Read(relative string) ([]byte, bool) {
 		return nil, false
 	}
 	data, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) && files.remote != nil {
+		return files.readRemote(relative)
+	}
 	if err != nil {
 		return nil, false
 	}
 	return data, true
-}
-
-func (files *Files) Open(relative string) (*os.File, error) {
-	path, err := files.absolute(relative)
-	if err != nil {
-		return nil, err
-	}
-	return os.Open(path)
 }
 
 func (files *Files) Exists(relative string) bool {
@@ -141,6 +145,10 @@ func (files *Files) Exists(relative string) bool {
 		return false
 	}
 	info, err := os.Stat(path)
+	if errors.Is(err, fs.ErrNotExist) && files.remote != nil {
+		_, found := files.statRemote(relative)
+		return found
+	}
 	return err == nil && info.Mode().IsRegular()
 }
 
@@ -150,6 +158,11 @@ func (files *Files) Size(relative string) *int64 {
 		return nil
 	}
 	info, err := os.Stat(path)
+	if errors.Is(err, fs.ErrNotExist) && files.remote != nil {
+		if size, found := files.statRemote(relative); found {
+			return &size
+		}
+	}
 	if err != nil {
 		return nil
 	}
@@ -169,6 +182,12 @@ func (files *Files) WriteRelative(relative string, data []byte) error {
 	path, err := files.absolute(relative)
 	if err != nil {
 		return err
+	}
+	if files.remote != nil {
+		if err := files.putRemote(relative, data); err != nil {
+			return err
+		}
+		return removeIfPresent(path)
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -195,8 +214,11 @@ func (files *Files) Remove(relative string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+	if err := removeIfPresent(path); err != nil {
 		return err
+	}
+	if files.remote != nil {
+		return files.removeRemote(relative)
 	}
 	return nil
 }
@@ -205,14 +227,29 @@ func (files *Files) UploadIDs(evaluationID string) ([]string, error) {
 	if err := checkName(evaluationID); err != nil {
 		return nil, err
 	}
+	found := map[string]bool{}
 	entries, err := os.ReadDir(filepath.Join(files.root, evaluationID))
-	if err != nil {
-		return nil, nil
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	for _, entry := range entries {
+		found[entry.Name()] = true
+	}
+	if files.remote != nil {
+		remote, err := files.listRemote(evaluationID)
+		if err != nil {
+			return nil, err
+		}
+		for relative := range remote {
+			if parts := strings.Split(relative, "/"); len(parts) == 3 {
+				found[parts[1]] = true
+			}
+		}
 	}
 	uploadIDs := []string{}
-	for _, entry := range entries {
-		if safeName.MatchString(entry.Name()) {
-			uploadIDs = append(uploadIDs, entry.Name())
+	for uploadID := range found {
+		if safeName.MatchString(uploadID) {
+			uploadIDs = append(uploadIDs, uploadID)
 		}
 	}
 	return uploadIDs, nil
@@ -225,4 +262,14 @@ func (files *Files) RemoveUpload(evaluationID string, uploadID string) {
 	folder := filepath.Join(files.root, evaluationID)
 	os.RemoveAll(filepath.Join(folder, uploadID))
 	os.Remove(folder)
+	if files.remote != nil {
+		files.removeRemotePrefix(evaluationID + "/" + uploadID)
+	}
+}
+
+func removeIfPresent(path string) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }

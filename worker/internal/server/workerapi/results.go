@@ -215,13 +215,13 @@ func (api *API) result(w http.ResponseWriter, r *http.Request) error {
 		if err := benchmarks.RemoveUnusedUploads(ctx, api.deps.Store.Pool, api.deps.Files, jobID, uploadID); err != nil {
 			api.deps.Logger.Printf("[WARNING] Could not clean up uploads for %s: %v", jobID, err)
 		}
-		go api.convertReplays(benchmarkID)
+		go api.convertReplays(jobID, benchmarkID)
 	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "accepted": accepted})
 	return nil
 }
 
-func (api *API) convertReplays(benchmarkID string) {
+func (api *API) convertReplays(jobID string, benchmarkID string) {
 	ctx, cancel := context.WithTimeout(context.Background(), replayConvertTimeout)
 	defer cancel()
 	summary, err := benchmarks.ConvertBenchmarkRuns(ctx, api.deps.Store.Pool, api.deps.Files, benchmarkID)
@@ -230,6 +230,17 @@ func (api *API) convertReplays(benchmarkID string) {
 	}
 	if err != nil {
 		api.deps.Logger.Printf("[WARNING] Replay convert for benchmark %s stopped: %v", benchmarkID, err)
+	}
+	api.publishReplays(ctx, jobID)
+}
+
+func (api *API) publishReplays(ctx context.Context, jobID string) {
+	problems, err := api.deps.Files.PublishEvaluation(ctx, jobID)
+	for _, problem := range problems {
+		api.deps.Logger.Printf("[WARNING] Replay publish: %s", problem)
+	}
+	if err != nil {
+		api.deps.Logger.Printf("[WARNING] Replay publish for %s stopped: %v", jobID, err)
 	}
 }
 
